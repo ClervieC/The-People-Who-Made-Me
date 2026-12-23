@@ -3,6 +3,7 @@ import { appendFile, mkdir } from "node:fs/promises";
 import { formatDay } from "../dates";
 import type { Settings } from "./db";
 import { env } from "./env";
+import { gmailReady, sendWithGmail } from "./gmail";
 import { ApiError } from "./http";
 
 type Person = { first_name: string; email: string; language: "en" | "fr" };
@@ -34,7 +35,7 @@ function render(template: string, person: Person, settings: Settings, link: stri
 
 export async function sendInvitation(person: Person, settings: Settings, link: string) {
   const fr = person.language === "fr";
-  await send(
+  return send(
     person,
     render(fr ? settings.email_subject_fr : settings.email_subject_en, person, settings, null, false),
     fr ? settings.email_body_fr : settings.email_body_en,
@@ -67,9 +68,9 @@ To come back, open the personal link in the invitation sent on ${day}. To protec
 /** Ignored on a real (https) site, where writing private links to disk would defeat the secrecy. */
 const outboxDir = () => (process.env.APP_URL?.startsWith("https://") ? undefined : process.env.EMAIL_OUTBOX_DIR);
 
-export const emailReady = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) || !!outboxDir();
+export const emailReady = () => gmailReady() || !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) || !!outboxDir();
 
-async function send(person: Person, subject: string, template: string, settings: Settings, link: string | null) {
+async function send(person: Person, subject: string, template: string, settings: Settings, link: string | null): Promise<void> {
   const text = render(template, person, settings, link, false);
   const html = `<div style="background:#EDE2D0;padding:32px 12px"><div style="max-width:560px;margin:auto;background:#FBF7F0;padding:36px 32px;color:#38332F;font-family:Georgia,serif;font-size:17px;line-height:1.6">${render(template, person, settings, link, true).replace(/\n/g, "<br>")}</div></div>`;
 
@@ -79,8 +80,9 @@ async function send(person: Person, subject: string, template: string, settings:
     await appendFile(`${outboxDir()}/outbox.jsonl`, JSON.stringify({ to: person.email, subject, text, html }) + "\n");
     return;
   }
+  if (gmailReady()) return sendWithGmail({ to: person.email, name: settings.owner_name, subject, text, html });
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
-    throw new ApiError(503, "EMAIL_NOT_CONFIGURED", "Email isn't set up yet. Add RESEND_API_KEY and EMAIL_FROM, then restart the app.");
+    throw new ApiError(503, "EMAIL_NOT_CONFIGURED", "Email isn't set up yet. Add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel, then redeploy.");
   }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

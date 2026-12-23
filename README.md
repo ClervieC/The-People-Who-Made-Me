@@ -24,7 +24,7 @@ The deadline and reveal date are also enforced by database triggers using the da
 ### What this does not protect against
 
 - **Changing the code.** Whoever runs the server could deploy a modified version that spies on *future* visits. It still couldn't open what is already stored.
-- **Using someone's link.** A personal link opens that person's page. Invitations pass through the email provider, whose logs show them. That's why the Resend account should belong to the keeper.
+- **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by the keeper avoids this: leave the Gmail variables empty and set the Resend ones.
 - **Holding the recovery file.** Whoever has it, plus the database, can read everything. The owner must not run the vault setup personally.
 - **Opening an envelope.** Paper letters rely on the "Please do not open" note.
 - **drand itself.** If enough of its operators colluded, or future computers broke its cryptography, the lock could open early. If the network disappeared, the keeper's file opens the vault instead.
@@ -32,16 +32,18 @@ The deadline and reveal date are also enforced by database triggers using the da
 
 ## Before inviting anyone
 
-1. **Settle the web address.** Links in sent emails can't be changed later. See [Changing the address](#changing-the-address).
-2. **Create your administrator account**, on the server:
+The site runs at https://the-people-who-made-me.vercel.app, on Vercel and Supabase Cloud. Every push to `main` publishes it.
+
+1. **Create your administrator account** from the project folder. It asks for a password without showing it, and also works to change it later:
    ```bash
-   cd ~/memory-book/deploy && ./create-admin.sh
+   node --env-file=.env.vercel scripts/create-admin.mjs you@example.com
    ```
-3. **Set up email.** Ask your keeper to open a [Resend](https://resend.com) account, verify a domain you own, and create an API key with **Sending access** only. Leave click tracking off, because it would record the private links. The key goes in the next step.
-4. **Fill in `~/memory-book/deploy/.env`**: `POSTAL_ADDRESS`, `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_REPLY_TO`. Quote values that contain spaces, for example `POSTAL_ADDRESS='Name\n1 Street\n75000 City'`. Then run `./deploy.sh`.
-5. **Choose the reveal date** in Settings. It starts at 1 December 2027, 09:00 (Paris), the morning after the deadline, to leave time for the collages.
-6. **Create the keeper's link** in Settings and send it to them. They download the recovery file and lock the vault. Don't open that link yourself.
-7. **Add people** by hand or by CSV, then send the invitations.
+2. **Set up email.** Turn on 2-step verification for your Google account, create an [app password](https://myaccount.google.com/apppasswords), and add it to Vercel as `GMAIL_APP_PASSWORD` (Production), next to `GMAIL_USER`. Then redeploy.
+3. **Choose the reveal date** in Settings. It starts at 1 December 2027, 09:00 (Paris), the morning after the deadline, to leave time for the collages.
+4. **Create the keeper's link** in Settings and send it to them. They download the recovery file and lock the vault. Don't open that link yourself.
+5. **Add people** by hand or by CSV, then send the invitations.
+
+`.env.vercel` holds the project's secrets. Git ignores it. Keep it private and don't lose it.
 
 CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`en` or `fr`). French headers and semicolons work too.
 
@@ -63,15 +65,15 @@ Photographs are kept as sent when they are at most 3600 px and 6 MB. Larger ones
 
 ## Backups
 
-The server holds the only copy, so back it up regularly from your own computer. The contents stay encrypted.
+**There is no backup yet for the Vercel and Supabase Cloud version.** The scripts below only work with the Docker setup:
 
 ```bash
-deploy/backup.sh ubuntu@54.37.9.86
+deploy/backup.sh user@server
 ```
 
 To restore on a new server: copy the project, save `server.env` as `deploy/.env`, run `./deploy.sh`, then `./restore.sh database.dump photos.tar.gz`. It refuses to run over existing contributions.
 
-## Server
+## Running it on your own server instead
 
 One Docker Compose project, separate from anything else on the machine: Postgres, Supabase login and storage, the Next.js app and the reveal job. Ports listen on localhost only; the server's Caddy adds HTTPS using [deploy/site.Caddyfile](deploy/site.Caddyfile).
 
@@ -93,21 +95,16 @@ To update, repeat the `rsync` and `./deploy.sh`. New files in `supabase/migratio
 
 Point the new name at the server, change it in `/etc/caddy/Caddyfile`, set `APP_URL` in `deploy/.env`, reload Caddy and run `./deploy.sh`.
 
-## Vercel
+## Vercel, from scratch
 
-The app also runs on Vercel with a Supabase Cloud project (choose the Frankfurt region, next to `fra1` in `vercel.json`).
+The app runs on Vercel with a Supabase Cloud project (choose the Frankfurt region, next to `fra1` in `vercel.json`).
 
 1. Apply the database: `supabase link --project-ref <ref>`, then `supabase db push`.
-2. In Supabase, turn off new sign-ups, then add your own user under Authentication → Users with a password you choose. In the SQL editor, make that user the administrator:
-   ```sql
-   insert into public.admin_users select id from auth.users where email = 'you@example.com';
-   ```
+2. In Supabase, turn off new sign-ups. Create the administrator with `scripts/create-admin.mjs`, as above.
 3. In Vercel, set every variable from `.env.example` except `SUPABASE_PUBLIC_URL` and `EMAIL_OUTBOX_DIR`. `DATABASE_URL` is Supabase's **transaction pooler** address (port 6543). Set `APP_URL` to the final address before inviting anyone.
 4. Deploy with `npx vercel --prod`.
 
 `vercel.json` checks once a day whether the reveal date has passed. Opening The Memories after that date also opens the vault at once.
-
-`deploy/backup.sh` works only with the Docker server, so a Supabase Cloud project needs its own backups.
 
 ## Development
 

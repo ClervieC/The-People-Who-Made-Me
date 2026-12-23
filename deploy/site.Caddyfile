@@ -1,5 +1,5 @@
 # Added to the server's /etc/caddy/Caddyfile. Replace the address with your own.
-memory-book.54-37-9-86.sslip.io {
+your-address.example {
 	encode zstd gzip
 	# Encrypted photographs, through short-lived signed links only.
 	@files path /storage/v1/object/upload/sign/* /storage/v1/object/sign/*
