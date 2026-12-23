@@ -14,7 +14,7 @@ create table public.settings (
   timezone text not null default 'Europe/Paris',
   -- End of 30 November 2027 in Paris.
   deadline_at timestamptz not null default '2027-12-01 00:00:00+01',
-  reveal_at timestamptz not null default '2027-12-25 09:00:00+01',
+  reveal_at timestamptz not null default '2027-12-01 09:00:00+01',
   email_subject_en text not null,
   email_body_en text not null,
   email_subject_fr text not null,

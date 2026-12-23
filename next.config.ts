@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const storage = process.env.SUPABASE_PUBLIC_URL ? new URL(process.env.SUPABASE_PUBLIC_URL).origin : "";
+const storageUrl = process.env.SUPABASE_PUBLIC_URL || process.env.SUPABASE_URL;
+const storage = storageUrl ? new URL(storageUrl).origin : "";
 const drand = "https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com";
 const dev = process.env.NODE_ENV === "development";
 
@@ -19,7 +20,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Vercel packages the app itself; the Docker image needs the standalone build.
+  output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
   headers: async () => [

@@ -39,7 +39,7 @@ The deadline and reveal date are also enforced by database triggers using the da
    ```
 3. **Set up email.** Ask your keeper to open a [Resend](https://resend.com) account, verify a domain you own, and create an API key with **Sending access** only. Leave click tracking off, because it would record the private links. The key goes in the next step.
 4. **Fill in `~/memory-book/deploy/.env`**: `POSTAL_ADDRESS`, `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_REPLY_TO`. Quote values that contain spaces, for example `POSTAL_ADDRESS='Name\n1 Street\n75000 City'`. Then run `./deploy.sh`.
-5. **Choose the reveal date** in Settings. The placeholder is 25 December 2027, 09:00 (Paris).
+5. **Choose the reveal date** in Settings. It starts at 1 December 2027, 09:00 (Paris), the morning after the deadline, to leave time for the collages.
 6. **Create the keeper's link** in Settings and send it to them. They download the recovery file and lock the vault. Don't open that link yourself.
 7. **Add people** by hand or by CSV, then send the invitations.
 
@@ -92,6 +92,22 @@ To update, repeat the `rsync` and `./deploy.sh`. New files in `supabase/migratio
 ### Changing the address
 
 Point the new name at the server, change it in `/etc/caddy/Caddyfile`, set `APP_URL` in `deploy/.env`, reload Caddy and run `./deploy.sh`.
+
+## Vercel
+
+The app also runs on Vercel with a Supabase Cloud project (choose the Frankfurt region, next to `fra1` in `vercel.json`).
+
+1. Apply the database: `supabase link --project-ref <ref>`, then `supabase db push`.
+2. In Supabase, turn off new sign-ups, then add your own user under Authentication → Users with a password you choose. In the SQL editor, make that user the administrator:
+   ```sql
+   insert into public.admin_users select id from auth.users where email = 'you@example.com';
+   ```
+3. In Vercel, set every variable from `.env.example` except `SUPABASE_PUBLIC_URL` and `EMAIL_OUTBOX_DIR`. `DATABASE_URL` is Supabase's **transaction pooler** address (port 6543). Set `APP_URL` to the final address before inviting anyone.
+4. Deploy with `npx vercel --prod`.
+
+`vercel.json` checks once a day whether the reveal date has passed. Opening The Memories after that date also opens the vault at once.
+
+`deploy/backup.sh` works only with the Docker server, so a Supabase Cloud project needs its own backups.
 
 ## Development
 
