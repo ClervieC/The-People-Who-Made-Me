@@ -9,6 +9,8 @@ import { type Contribution, useContribution } from "@/lib/client/useContribution
 import { ABOUT, FREE, MEMORIES, MESSAGE, type Question, answerText } from "@/lib/contribution";
 import { formatDay } from "@/lib/dates";
 import { AboutStep } from "./about-step";
+import { LetterReceived } from "./letter-received";
+import { PartyQuestion } from "./party-question";
 import { LetterStep } from "./letter-step";
 import { Banner } from "./parts";
 import { PhotosStep } from "./photos-step";
@@ -47,7 +49,7 @@ export function Contribute() {
     { name: L("Message", "Message"), title: L("A message for me", "Un message pour moi"), intro: L("A line is lovely. Three pages are lovely too.", "Une ligne, c’est parfait. Trois pages aussi.") },
     { name: L("Blank page", "Page libre"), title: L("A blank page", "Une page libre"), intro: L("No question this time. A story, a poem, a recipe, a terrible joke: it’s all yours. You can also leave a voice message, just below.", "Pas de question cette fois. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi. Tu peux aussi laisser un message vocal, juste en dessous.") },
     { name: L("Photos", "Photos"), title: L("Photographs", "Les photos"), intro: L("Between 2 and 10. Blurry ones are very welcome.", "Entre 2 et 10. Les floues sont les bienvenues.") },
-    { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: L("Would you like to send a handwritten letter as part of your contribution?", "Aimerais-tu envoyer une lettre manuscrite avec ta contribution ?") },
+    { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: c.info?.letterReceivedAt ? L("It travelled all the way here.", "Elle a fait tout le chemin jusqu’ici.") : L("Would you like to send a handwritten letter as part of your contribution?", "Aimerais-tu envoyer une lettre manuscrite avec ta contribution ?") },
     { name: L("Review", "Relecture"), title: L("One last look", "Un dernier regard"), intro: L("Read it over, change what you like, then press “I’ve finished”.", "Relis, change ce que tu veux, puis clique sur « J’ai fini ».") },
   ];
 
@@ -75,13 +77,13 @@ export function Contribute() {
   const recap = !locked && !editing && !!c.submittedAt;
   const a = c.answers;
   const has = (questions: Question[]) => questions.some((q) => answerText(a, q.key));
-  const filled = [!!a.relationship || has(ABOUT), has(MEMORIES), has(MESSAGE), has(FREE) || !!c.voice, a.photos.length > 1, !!c.letter.choice, !!c.submittedAt];
+  const filled = [!!a.relationship || has(ABOUT), has(MEMORIES), has(MESSAGE), has(FREE) || !!c.voice, a.photos.length > 1, !!c.letter.choice || !!c.info.letterReceivedAt, !!c.submittedAt];
 
   if (locked) {
     return (
       <Frame>
         <Notice>{L("The deadline has passed. Your pages are sealed and can’t be changed any more, but you can read them here.", "La date limite est passée. Tes pages sont scellées et ne peuvent plus être modifiées, mais tu peux les relire ici.")}</Notice>
-        <article className="mt-5 space-y-8"><Banner tone={0} art={6}><h1 className="text-[clamp(2.1rem,7vw,3.5rem)]">{L("Your pages", "Tes pages")}</h1></Banner><Summary c={c} /></article>
+        <article className="mt-5 space-y-8"><Banner tone={0} art={6}><h1 className="text-[clamp(2.1rem,7vw,3.5rem)]">{L("Your pages", "Tes pages")}</h1></Banner><LetterReceived c={c} /><PartyQuestion c={c} /><Summary c={c} /></article>
       </Frame>
     );
   }
@@ -111,12 +113,14 @@ export function Contribute() {
           <h1 ref={top} tabIndex={-1} className="text-[clamp(2.1rem,7vw,3.5rem)] outline-none">{steps[step].title}</h1>
           <p className="mt-2 max-w-lg sm:text-lg">{steps[step].intro}</p>
         </Banner>
+        {step === 0 ? <><LetterReceived c={c} /><PartyQuestion c={c} /></> : null}
         {step === 0 ? <AboutStep c={c} /> : null}
         {step === 1 ? <QuestionList c={c} questions={MEMORIES} /> : null}
         {step === 2 ? <QuestionList c={c} questions={MESSAGE} /> : null}
         {step === 3 ? <><QuestionList c={c} questions={FREE} /><VoiceMessage c={c} /></> : null}
         {step === 4 ? <PhotosStep c={c} /> : null}
         {step === 5 ? <LetterStep c={c} /> : null}
+        {step === last ? <PartyQuestion c={c} /> : null}
         {step === last ? <ReviewStep c={c} go={go} onDone={() => { moved.current = true; setJustFinished(true); setEditing(false); }} /> : null}
       </article>
 

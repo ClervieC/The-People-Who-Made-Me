@@ -10,7 +10,7 @@ export type Invitee = {
   sent_at: string | null; opened_at: string | null; has_content: boolean; to_nudge: boolean;
 };
 
-function SendButtons({ text, onUse }: { text: string; onUse?: () => void }) {
+export function SendButtons({ text, onUse }: { text: string; onUse?: () => void }) {
   const [copied, setCopied] = useState<"" | "yes" | "refused">("");
   const copy = () => navigator.clipboard.writeText(text).then(() => { setCopied("yes"); onUse?.(); }, () => setCopied("refused"));
   return <>

@@ -25,7 +25,7 @@ try {
       await tx`delete from public.settings`;
       await tx`insert into public.settings select * from json_populate_recordset(null::public.settings, ${raw}::text::json -> 'settings')`;
     }
-    for (const t of ["vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries", "recordings", "storage_alerts", "thanks_deliveries", "openings"]) {
+    for (const t of ["vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries", "recordings", "storage_alerts", "thanks_deliveries", "openings", "party_poll"]) {
       if (!data[t]) continue; // older backup
       counts[t] = (await tx.unsafe(`insert into public.${t} select * from json_populate_recordset(null::public.${t}, $1::text::json -> '${t}') on conflict do nothing`, [raw])).count;
     }

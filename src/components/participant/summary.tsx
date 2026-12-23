@@ -2,6 +2,7 @@
 import { useLanguage } from "@/components/language";
 import type { Contribution } from "@/lib/client/useContribution";
 import { ABOUT, FREE, MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
+import { formatDay } from "@/lib/dates";
 import { Card } from "./parts";
 
 /** Everything someone has put in, section by section. `go` is left out when nothing can change any more. */
@@ -15,7 +16,8 @@ export function Summary({ c, go }: { c: Contribution; go?: (step: number) => voi
       {q.key === "threeWords" ? <dd className="mt-2 flex flex-wrap gap-2">{a.threeWords.filter((w) => w.trim()).map((w, i) => <span key={i} className={`rounded-full px-4 py-1.5 font-display text-lg ${["bg-[#ffe6ef]", "bg-[#e0f3fe]", "bg-[#fff3cc]"][i]}`}>{w}</span>)}</dd>
         : <dd className="mt-1 whitespace-pre-wrap break-words text-lg">{answerText(a, q.key)}</dd>}</div>)}</dl>;
   };
-  const letter = { yes: { planning: L("You plan to send a letter.", "Tu comptes envoyer une lettre."), sent: L("Your letter is on its way.", "Ta lettre est en route."), unsure: L("You’d like to send a letter, but aren’t sure yet.", "Tu aimerais envoyer une lettre, sans certitude.") }[c.letter.status ?? "planning"],
+  const received = c.info!.letterReceivedAt;
+  const letter = received ? L(`Your letter arrived. Noted on ${formatDay(received, c.info!.timezone, lang)}.`, `Ta lettre est bien arrivée, c’est noté le ${formatDay(received, c.info!.timezone, lang)}.`) : { yes: { planning: L("You plan to send a letter.", "Tu comptes envoyer une lettre."), sent: L("Your letter is on its way.", "Ta lettre est en route."), unsure: L("You’d like to send a letter, but aren’t sure yet.", "Tu aimerais envoyer une lettre, sans certitude.") }[c.letter.status ?? "planning"],
     online: L("You’re writing online only.", "Tu écris uniquement en ligne."), undecided: L("You haven’t decided about a letter yet.", "Tu n’as pas encore décidé pour la lettre."), none: L("You haven’t said whether you’ll send a letter.", "Tu n’as pas indiqué si tu enverras une lettre.") }[c.letter.choice ?? "none"];
 
   const section = (title: string, step: number, content: React.ReactNode) => (

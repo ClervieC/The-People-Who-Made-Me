@@ -10,7 +10,7 @@ A private website where 30–50 people each add memories, messages and photograp
 
 ## How the secret is kept
 
-Everything is encrypted in the participant's browser. The server, database, photo storage and logs only ever hold scrambled data.
+Everything is encrypted in the participant's browser, except answers to the party poll. The server, database, photo storage and logs only ever hold scrambled data.
 
 1. Each participant gets a random AES-256 key. It encrypts their answers and photographs.
 2. That key is stored **locked with a secret from their personal link**, so they can come back and edit. The secret sits after the `#` in the link, a part browsers never send to servers. The database stores only a hash of a separate login code derived from it.
@@ -61,8 +61,10 @@ CSV columns: `first_name`, and optionally `last_name`, `email` and `language` (`
 | Reveal earlier | At `/keeper`, with the recovery file. |
 | Storage fills up | You get an email at 70 % and 90 %, and the dashboard shows a gauge. Upgrade the Supabase plan, set `STORAGE_LIMIT_GB` in Vercel to the new size, and redeploy. |
 | Remove someone | **Delete**. It erases the person and everything they sent, at any time, for good. Older backups and sent emails still hold their details; delete those yourself if needed. |
-| A letter arrives | **Letter arrived**, and leave it sealed. |
+| A letter arrives | **Letter arrived**, and leave it sealed. Their page then tells them it reached you, even after the deadline. **Undo delivered** takes it back. |
 | The vault doesn't open on the day | Wait a few minutes. If it still fails, open it by hand at `/keeper` with the recovery file. |
+
+**Party poll** asks the people you tick whether to celebrate in January or summer 2028, and what to do. You see those answers straight away: they are the one thing people write that isn't encrypted, and the page tells them so.
 
 **Worth a nudge** in the dashboard lists people who have been quiet for three days, with a message ready for WhatsApp or SMS. It carries no link, so the one they have keeps working. Someone you nudge leaves the list for a week.
 

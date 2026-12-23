@@ -26,6 +26,7 @@ export function explain(e: unknown, L: (en: string, fr: string) => string): stri
     case "OFFLINE": return L("We couldn’t reach the server. Check your connection; we’ll keep trying.", "Impossible de joindre le serveur. Vérifie ta connexion ; on continue d’essayer.");
     case "UNKNOWN_LINK": return L("We don’t recognise this link. Try opening it directly from your invitation.", "Ce lien n’est pas reconnu. Essaie de l’ouvrir directement depuis ton invitation.");
     case "REPLACED_LINK": return L("You’ve been sent a newer link. Please use the most recent one.", "Un lien plus récent t’a été envoyé. Utilise le plus récent.");
+    case "NOT_ASKED": return L("This question is closed now.", "Cette question est maintenant fermée.");
     case "BAD_EMAIL": return L("This email doesn’t look right. Check it and try again.", "Cette adresse e-mail semble incorrecte. Vérifie-la et réessaie.");
     case "EMAIL_TAKEN": return L("This email is already used for another invitation. Open that one, or use a different address.", "Cette adresse est déjà utilisée pour une autre invitation. Ouvre celle-là, ou utilise une autre adresse.");
     case "WRONG_EMAIL": return L("That isn’t the address this invitation was sent to.", "Ce n’est pas l’adresse à laquelle l’invitation a été envoyée.");

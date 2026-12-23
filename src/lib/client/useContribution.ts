@@ -13,15 +13,17 @@ export type LetterChoice = "yes" | "online" | "undecided";
 export type LetterStatus = "planning" | "sent" | "unsure";
 export type Letter = { choice: LetterChoice | null; status: LetterStatus | null };
 export type Voice = { id: string; url: string | null; failed?: boolean };
+/** `sent`: what is on screen is what the owner has. */
+export type Poll = { choice: "january" | "summer" | null; ideas: string; sent: boolean };
 export type SaveState = "idle" | "waiting" | "saving" | "saved" | "error";
 
 type Loaded = {
   participant: { id: string; first_name: string; last_name: string; email: string | null };
-  ownerName: string; deadline: string; revealAt: string; timezone: string; locked: boolean; publicKey: string;
+  ownerName: string; deadline: string; revealAt: string; timezone: string; locked: boolean; revealed: boolean; publicKey: string;
   contribution: { ciphertext: string; wrapped_key: string; version: number; submitted_at: string | null } | null;
-  photos: string[]; thumbs: Record<string, string>; letter: Letter; voice: { id: string; url: string } | null;
+  photos: string[]; thumbs: Record<string, string>; letter: Letter; letterReceivedAt: string | null; poll: Poll | null; voice: { id: string; url: string } | null;
 };
-export type Info = Pick<Loaded, "ownerName" | "deadline" | "revealAt" | "timezone" | "locked"> & { firstName: string };
+export type Info = Pick<Loaded, "ownerName" | "deadline" | "revealAt" | "timezone" | "locked" | "revealed" | "letterReceivedAt"> & { firstName: string };
 
 type Engine = {
   id: string; key: CryptoKey; version: number; doc: Answers; dirty: boolean;
@@ -69,6 +71,7 @@ export function useContribution() {
   const [answers, setAnswers] = useState<Answers | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [letter, setLetterState] = useState<Letter>({ choice: null, status: null });
+  const [poll, setPoll] = useState<Poll | null>(null);
   const [submittedAt, setSubmittedAt] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [voice, setVoice] = useState<Voice | null>(null);
@@ -105,6 +108,7 @@ export function useContribution() {
       engine.current = { id, key, version: data.contribution?.version ?? 0, doc, dirty: false, newKeys, running: null, stopped: data.locked };
       setAnswers(doc);
       setLetterState(data.letter);
+      setPoll(data.poll);
       setSubmittedAt(data.contribution?.submitted_at ?? null);
       if (data.voice) {
         const { id: voiceId, url: address } = data.voice;
@@ -119,7 +123,7 @@ export function useContribution() {
           show({ id: voiceId, url });
         })().catch((e) => { console.error("Could not load the voice message", e); show({ id: voiceId, url: null, failed: true }); });
       }
-      setInfo({ ownerName: data.ownerName, deadline: data.deadline, revealAt: data.revealAt, timezone: data.timezone, locked: data.locked, firstName: data.participant.first_name });
+      setInfo({ ownerName: data.ownerName, deadline: data.deadline, revealAt: data.revealAt, timezone: data.timezone, locked: data.locked, revealed: data.revealed, letterReceivedAt: data.letterReceivedAt, firstName: data.participant.first_name });
       await Promise.all(data.photos.map(async (photo) => {
         try {
           const res = await fetch(data.thumbs[photo]);
@@ -220,7 +224,16 @@ export function useContribution() {
     setSubmittedAt(res.submittedAt);
   }, [flush]);
 
-  return { answers, info, letter, voice, uploadVoice, removeVoice, submittedAt, thumbs, save, saveError, loadError, update, flush, uploadPhoto, removePhoto, setLetter, submit };
+  // Kept here so that an unsent idea survives moving between steps.
+  const editPoll = useCallback((change: Partial<Pick<Poll, "choice" | "ideas">>) => setPoll((p) => p && { ...p, ...change, sent: false }), []);
+  const sendPoll = useCallback(async () => {
+    if (!poll) return;
+    await api("participant/poll", "PUT", { choice: poll.choice, ideas: poll.ideas });
+    // Anything typed while this was sending still needs sending.
+    setPoll((p) => p && { ...p, sent: p.choice === poll.choice && p.ideas === poll.ideas });
+  }, [poll]);
+
+  return { answers, info, letter, poll, editPoll, sendPoll, voice, uploadVoice, removeVoice, submittedAt, thumbs, save, saveError, loadError, update, flush, uploadPhoto, removePhoto, setLetter, submit };
 }
 
 export type Contribution = ReturnType<typeof useContribution>;

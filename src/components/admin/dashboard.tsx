@@ -133,7 +133,7 @@ export function Dashboard() {
                     {canSend && p.email ? <button className="link min-h-11 md:min-h-0" disabled={busy} onClick={() => invite(p)}>{!p.invited ? "Invite" : p.has_content ? "Remind" : "Resend"}</button> : null}
                     {canShare && !p.has_content ? <button className="link min-h-11 md:min-h-0" disabled={busy} aria-label={`WhatsApp or SMS for ${p.first_name} ${p.last_name}`.trim()} onClick={() => open({ share: p })}>WhatsApp / SMS</button> : null}
                     <button className="link min-h-11 md:min-h-0" onClick={() => open({ edit: p })}>Edit</button>
-                    {p.letter_choice === "yes" || p.delivered_at ? <button className="link min-h-11 md:min-h-0" disabled={busy} onClick={() => run(async () => { await api("admin/delivered", "POST", { id: p.id, delivered: !p.delivered_at }); return p.delivered_at ? "Marked as not delivered." : `${p.first_name}’s letter has arrived. No peeking!`; })}>{p.delivered_at ? "Undo delivered" : "Letter arrived"}</button> : null}
+                    {p.letter_choice === "yes" || p.delivered_at ? <button className="link min-h-11 md:min-h-0" disabled={busy} onClick={() => run(async () => { await api("admin/delivered", "POST", { id: p.id, delivered: !p.delivered_at }); return p.delivered_at ? "Marked as not delivered." : `${p.first_name}’s letter has arrived, and their page now says so. No peeking!`; })}>{p.delivered_at ? "Undo delivered" : "Letter arrived"}</button> : null}
                     <button className="link min-h-11 md:min-h-0" disabled={busy} aria-label={`Delete ${p.first_name} ${p.last_name}`.trim()} onClick={() => open({ remove: p })}>Delete</button>
                   </div></td>
                 </tr>

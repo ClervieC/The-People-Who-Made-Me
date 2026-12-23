@@ -5,11 +5,13 @@ import { Notice, Postmark, Stamp } from "@/components/scrapbook";
 import { api, explain } from "@/lib/client/api";
 import type { Contribution, LetterChoice, LetterStatus } from "@/lib/client/useContribution";
 import { formatDay } from "@/lib/dates";
+import { LetterReceived } from "./letter-received";
 import { Card } from "./parts";
 
 export function LetterStep({ c }: { c: Contribution }) {
   const { lang, L } = useLanguage();
   const { choice, status } = c.letter;
+  const received = !!c.info!.letterReceivedAt;
   const [address, setAddress] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [stored, setStored] = useState(true);
@@ -17,11 +19,11 @@ export function LetterStep({ c }: { c: Contribution }) {
   const reveal = formatDay(c.info!.revealAt, c.info!.timezone, lang);
 
   useEffect(() => {
-    if (choice !== "yes" || !stored) return;
+    if (choice !== "yes" || !stored || received) return;
     let live = true;
     api<{ address: string }>("participant/address").then((r) => live && setAddress(r.address), (e) => live && setError(e));
     return () => { live = false; };
-  }, [choice, stored]);
+  }, [choice, stored, received]);
 
   async function save(next: { choice: LetterChoice; status: LetterStatus | null }) {
     setError(null);
@@ -41,6 +43,7 @@ export function LetterStep({ c }: { c: Contribution }) {
     ["unsure", L("I am not sure yet.", "Je ne sais pas encore.")],
   ];
 
+  if (received) return <LetterReceived c={c} />;
   return (
     <div className="space-y-8">
       <Card tone={0} done={!!choice}><Options legend={L("Your choice", "Ton choix")} name="letter" options={choices} value={choice} onPick={(v) => save({ choice: v, status: v === "yes" ? (status ?? "planning") : null })} /></Card>

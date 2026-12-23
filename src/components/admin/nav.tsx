@@ -6,7 +6,7 @@ import { api } from "@/lib/client/api";
 
 export function AdminNav({ revealed }: { revealed: boolean }) {
   const path = usePathname();
-  const links = [["/admin", "People"], ["/admin/settings", "Settings"], ...(revealed ? [["/admin/memories", "The Memories"], ["/admin/export", "Export & print"], ["/admin/thanks", "Thank you"]] : [])];
+  const links = [["/admin", "People"], ["/admin/party", "Party poll"], ["/admin/settings", "Settings"], ...(revealed ? [["/admin/memories", "The Memories"], ["/admin/export", "Export & print"], ["/admin/thanks", "Thank you"]] : [])];
   return (
     <header className="mb-8 flex flex-wrap items-center gap-x-7 border-b border-sky py-3 print:hidden">
       <Brand />

@@ -6,13 +6,14 @@ import { downloadUrls, voiceUrl } from "@/lib/server/supabase";
 
 export const GET = route(async () => {
   const me = await requireParticipant();
-  const [settings, vault, [contribution], photos, [letter], [voice]] = await Promise.all([
+  const [settings, vault, [contribution], photos, [letter], [voice], [poll]] = await Promise.all([
     getSettings(),
     getVault(),
     db()`select ciphertext, wrapped_key, version, submitted_at from public.contributions where participant_id = ${me.id}`,
     db()<{ id: string }[]>`select id from public.photos where participant_id = ${me.id} and uploaded_at is not null order by uploaded_at`,
-    db()`select choice, status from public.letters where participant_id = ${me.id}`,
+    db()`select choice, status, delivered_at from public.letters where participant_id = ${me.id}`,
     db()<{ id: string }[]>`select id from public.recordings where participant_id = ${me.id} and uploaded_at is not null`,
+    db()`select choice, ideas, answered_at is not null as sent from public.party_poll where participant_id = ${me.id} and asked`,
   ]);
   if (!vault) throw new ApiError(409, "NO_VAULT", "The vault isn't ready yet.");
   const ids = photos.map((p) => p.id);
@@ -23,12 +24,16 @@ export const GET = route(async () => {
     revealAt: settings.reveal_at,
     timezone: settings.timezone,
     locked: settings.deadline_passed,
+    revealed: settings.reveal_passed,
     publicKey: vault.public_key,
     contribution: contribution ?? null,
     photos: ids,
     thumbs: await downloadUrls(me.id, ids, "thumb"),
     voice: voice ? { id: voice.id, url: await voiceUrl(me.id, voice.id) } : null,
     letter: { choice: letter?.choice ?? null, status: letter?.status ?? null },
+    poll: poll ?? null,
+    /** Marked by the owner when the envelope reaches her. */
+    letterReceivedAt: letter?.delivered_at ?? null,
   };
 });
 
