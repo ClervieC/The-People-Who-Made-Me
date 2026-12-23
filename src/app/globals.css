@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-hand: var(--font-hand-face), cursive;
+}
+@theme {
+  --color-cream: #ede2d0;
+  --color-sand: #c5a889;
+  --color-brown: #8d6e55;
+  --color-sage: #a5a58d;
+  --color-terracotta: #c58e83;
+  --color-charcoal: #38332f;
+  /* Derived from the palette so small text keeps enough contrast. */
+  --color-paper: #fbf7f0;
+  --color-umber: #6b5140;
+  --color-rust: #8f4a3b;
+  --color-moss: #565a42;
+}
+
+@layer base {
+  html { background: var(--color-cream); color: var(--color-charcoal); -webkit-text-size-adjust: 100%; }
+  body {
+    @apply font-sans antialiased;
+    font-size: 1.0625rem; line-height: 1.6; min-height: 100dvh; overflow-x: clip; font-variant-numeric: lining-nums;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  h1, h2, h3 { @apply font-serif; line-height: 1.1; font-weight: 600; text-wrap: balance; }
+  button, [role="button"], label:has(input[type="file"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-rust); outline-offset: 3px; }
+  ::selection { background: #e3c1b6; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 py-2.5 font-medium transition-colors disabled:opacity-50; border-radius: 3px; }
+  .btn-main { @apply bg-charcoal text-paper hover:bg-umber; }
+  .btn-quiet { @apply border border-brown/50 text-charcoal hover:bg-sand/25; }
+  .link { @apply text-rust underline underline-offset-4 decoration-1 hover:decoration-2; }
+  .field { @apply w-full border border-brown/45 bg-white/60 px-4 py-3 placeholder:text-umber/70; border-radius: 3px; }
+  .field:focus { outline: 2px solid var(--color-rust); outline-offset: 1px; }
+  .sheet { @apply bg-paper; box-shadow: 0 1px 2px #38332f26, 0 14px 34px -18px #38332f66; }
+  .hand { @apply font-hand text-umber; font-size: 1.5rem; line-height: 1.25; }
+
+  /* Ruled notepaper: the line height and the rules share one measure. */
+  .ruled {
+    @apply w-full bg-transparent px-1; --rule: 2.25rem; line-height: var(--rule); resize: none; overflow: hidden;
+    field-sizing: content; min-height: calc(var(--rule) * 4); font-size: 1.125rem;
+    background-image: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #c5a889aa calc(var(--rule) - 1px) var(--rule));
+  }
+  .tape::before {
+    content: ""; position: absolute; top: -0.8rem; left: 50%; width: 5.5rem; height: 1.55rem;
+    transform: translateX(-50%) rotate(-2.5deg); background: #c5a889a8; clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+  }
+  .stamp { background: radial-gradient(circle at 5px 5px, transparent 3px, var(--color-paper) 3.5px) -5px -5px / 10px 10px; padding: 7px; }
+  .airmail { background: repeating-linear-gradient(-45deg, #c58e83 0 14px, #fbf7f0 14px 24px, #a5a58d 24px 38px, #fbf7f0 38px 48px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .settle { animation: settle 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes settle { from { opacity: 0; translate: 0 22px; rotate: 4deg; } }
+}

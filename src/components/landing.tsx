@@ -1,0 +1,53 @@
+"use client";
+import { LanguageSwitch, useLanguage } from "./language";
+import { Polaroid, Postmark, Stamp } from "./scrapbook";
+
+export function Landing({ deadline }: { deadline: { en: string; fr: string } }) {
+  const { lang, L } = useLanguage();
+  return (
+    <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+      <header className="flex justify-end pt-4"><LanguageSwitch /></header>
+      <main>
+        <section className="grid items-center gap-12 pt-6 lg:grid-cols-[1.05fr_1fr] lg:pt-10">
+          <div>
+            <h1 className="text-[clamp(3.25rem,9vw,6.25rem)] leading-[0.92] tracking-tight">The People<br />Who <em className="font-medium text-rust">Made</em> Me</h1>
+            <p className="mt-6 max-w-md font-serif text-2xl leading-snug">{L("A collection of memories, stories & little pieces of life.", "Une collection de souvenirs, d’histoires et de petits morceaux de vie.")}</p>
+            <p className="mt-6 max-w-lg">{L(
+              "For my 30th birthday, I’m making a real book, printed on paper, filled by the people I’ve loved, laughed with, worked with and travelled with.",
+              "Pour mes 30 ans, je fabrique un vrai livre, en papier, rempli par les personnes que j’ai aimées, avec qui j’ai ri, travaillé et voyagé.")}</p>
+            <p className="hand mt-8 -rotate-1">{L("Were you invited? Your personal link is in your email.", "Tu as reçu une invitation ? Ton lien personnel est dans l’e-mail.")}</p>
+          </div>
+          <div className="relative mx-auto h-[29rem] w-full max-w-[31rem] sm:h-[34rem]">
+            <Polaroid scene="hills" caption={L("the long way round", "le grand détour")} className="settle absolute left-0 top-4 w-[52%] -rotate-6" />
+            <Polaroid scene="sea" caption={L("that one summer", "cet été-là")} className="settle tape absolute right-0 top-0 w-[50%] rotate-3 [animation-delay:120ms]" />
+            <Polaroid scene="table" caption={L("one more slice", "encore une part")} className="settle absolute bottom-0 left-[8%] w-[46%] rotate-2 [animation-delay:240ms]" />
+            <div className="settle sheet absolute bottom-6 right-0 w-[47%] rotate-[-4deg] p-4 [animation-delay:360ms]">
+              <div className="flex items-start justify-between"><Postmark className="w-[58%]" /><Stamp className="w-[27%]" /></div>
+              <p className="hand mt-3 border-t border-sand pt-2 max-sm:text-lg max-sm:leading-tight">{L("Wish you were in this book", "Il ne manque que toi dans ce livre")}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="sheet mt-20">
+          <div className="airmail h-3" aria-hidden="true" />
+          <div className="grid gap-10 p-6 sm:p-12 md:grid-cols-2 md:divide-x md:divide-sand">
+            <div className="md:pr-10">
+              <h2 className="text-4xl">{L("How to take part", "Comment participer")}</h2>
+              <p className="mt-4">{L(
+                "Open the private link in your invitation. Tell a story, leave a message, add a few photographs, or send a letter by post. In French, in English, or a bit of both.",
+                "Ouvre le lien privé de ton invitation. Raconte une histoire, laisse un message, ajoute quelques photos ou envoie une lettre par la poste. En français, en anglais ou un peu des deux.")}</p>
+              <p className="mt-4">{L("Your words are saved as you write, and you can change them until ", "Tes mots s’enregistrent au fil de l’écriture et tu peux les modifier jusqu’au ")}<strong>{deadline[lang]}</strong>.</p>
+            </div>
+            <div>
+              <h2 className="text-4xl">{L("No peeking", "Interdit de regarder")}</h2>
+              <p className="mt-4">{L(
+                "You know what the book is for. What I don’t get to know is what you’ve written. Everything is locked on your device before it’s sent, and stays sealed until the reveal date.",
+                "Tu sais à quoi sert ce livre. Moi, je ne dois pas savoir ce que tu y écris. Tout est chiffré sur ton appareil avant l’envoi et reste scellé jusqu’à la date de découverte.")}</p>
+              <p className="hand mt-5">{L("I want to discover it all at once.", "Je veux tout découvrir d’un seul coup.")}</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

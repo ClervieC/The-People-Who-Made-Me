@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import * as c from "../src/lib/crypto";
+import { readPeople, toCsv } from "../src/lib/csv";
+import { formatDay, fromLocalInput, toLocalInput } from "../src/lib/dates";
+import { lockUntilRound, openTimeLock, roundFor, selfTest } from "../src/lib/timelock";
+
+describe("encryption", () => {
+  it("lets the participant and the vault open a contribution, and nobody else", async () => {
+    const vault = await c.generateVaultKeys(), other = await c.generateVaultKeys();
+    const link = await c.deriveLink(c.newLinkSecret()), stranger = await c.deriveLink(c.newLinkSecret());
+    const raw = c.randomBytes(32), id = "alice";
+    const text = await c.encryptJson(await c.importAes(raw), { m: "été à Lannion ❤️" }, c.ctx.answers(id));
+    const wrapped = await c.wrapContentKey(link.wrapKey, raw, id);
+    const sealed = await c.seal(vault.publicKey, raw, c.ctx.contentKey(id));
+
+    for (const key of [await c.unwrapContentKey(link.wrapKey, wrapped, id), await c.unseal(vault.privateKey, sealed, c.ctx.contentKey(id))]) {
+      expect(await c.decryptJson(await c.importAes(key), text, c.ctx.answers(id))).toEqual({ m: "été à Lannion ❤️" });
+    }
+    await expect(c.unwrapContentKey(stranger.wrapKey, wrapped, id)).rejects.toThrow();
+    await expect(c.unwrapContentKey(link.wrapKey, wrapped, "bob")).rejects.toThrow();
+    await expect(c.unseal(other.privateKey, sealed, c.ctx.contentKey(id))).rejects.toThrow();
+    await expect(c.decryptJson(await c.importAes(raw), text, c.ctx.answers("bob"))).rejects.toThrow();
+    expect(await c.keysMatch(vault.publicKey, other.privateKey)).toBe(false);
+  });
+  it("hides how much was written", async () => {
+    const key = await c.importAes(c.randomBytes(32));
+    expect((await c.encryptJson(key, "a", "x")).length).toBe((await c.encryptJson(key, "a".repeat(5000), "x")).length);
+  });
+});
+
+describe("time lock (real drand network)", () => {
+  it("opens a past round", async () => { await selfTest(); });
+  it("refuses a future round", async () => {
+    const locked = await lockUntilRound("secret", roundFor(new Date(Date.now() + 86_400_000)));
+    expect(locked).not.toContain("secret");
+    await expect(openTimeLock(locked)).rejects.toThrow(/too early/i);
+  });
+});
+
+describe("dates", () => {
+  it("keeps 30 November open until midnight in Paris", () => {
+    const deadline = new Date("2027-12-01T00:00:00+01:00");
+    expect(formatDay(new Date(deadline.getTime() - 1000), "Europe/Paris", "en")).toBe("November 30, 2027");
+    expect(formatDay(new Date(deadline.getTime() - 1000), "Europe/Paris", "fr")).toBe("30 novembre 2027");
+  });
+  it.each(["2027-12-25T09:00", "2027-07-14T23:30", "2027-03-28T03:30", "2027-10-31T12:00"])("round-trips %s", (local) => {
+    expect(toLocalInput(fromLocalInput(local, "Europe/Paris"), "Europe/Paris")).toBe(local);
+  });
+});
+
+describe("CSV", () => {
+  it("reads French Excel files and reports bad rows", () => {
+    const r = readPeople('\uFEFFPrénom;Nom;E-mail;Langue\r\nZoé;"Le Goff; Dr";ZOE@example.com;Français\r\nTom;;nope;en\r\n');
+    expect(r.people).toEqual([{ first_name: "Zoé", last_name: "Le Goff; Dr", email: "zoe@example.com", language: "fr" }]);
+    expect(r.problems).toEqual(["Row 3: this email doesn't look right"]);
+  });
+  it("neutralises formulas on export", () => expect(toCsv([['=1+1', 'a"b']])).toBe('\uFEFF"\'=1+1","a""b"\r\n'));
+});

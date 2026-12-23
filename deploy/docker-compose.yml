@@ -1,0 +1,109 @@
+# Self-contained stack. Only the app and the storage gateway are published, and
+# only on localhost: the server's own Caddy provides HTTPS in front of them.
+name: ${STACK_NAME:-memory-book}
+
+x-restart: &defaults
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: "5m", max-file: "3" } }
+
+services:
+  db:
+    <<: *defaults
+    image: public.ecr.aws/supabase/postgres:17.6.1.171
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_EXP: 3600
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    ports: ["127.0.0.1:${DB_PORT:-58322}:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"], interval: 5s, timeout: 5s, retries: 30 }
+
+  auth:
+    <<: *defaults
+    image: public.ecr.aws/supabase/gotrue:v2.197.0
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${APP_URL:?}
+      GOTRUE_SITE_URL: ${APP_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+
+  storage:
+    <<: *defaults
+    image: public.ecr.aws/supabase/storage-api:v1.77.0
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      ANON_KEY: ${SUPABASE_PUBLISHABLE_KEY:?}
+      SERVICE_KEY: ${SUPABASE_SECRET_KEY:?}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 31457280
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: memory-book
+      REGION: local
+      GLOBAL_S3_BUCKET: memory-book
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes: ["photos:/var/lib/storage"]
+
+  gateway:
+    <<: *defaults
+    image: caddy:2-alpine
+    depends_on: [auth, storage]
+    volumes: ["./gateway.Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["127.0.0.1:${GATEWAY_PORT:-58321}:8000"]
+
+  app:
+    <<: *defaults
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    image: ${STACK_NAME:-memory-book}-app
+    profiles: [app]
+    depends_on: { db: { condition: service_healthy }, gateway: { condition: service_started } }
+    environment: &app-env
+      APP_URL: ${APP_URL}
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_PUBLIC_URL: ${APP_URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY}
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      CRON_SECRET: ${CRON_SECRET:?}
+      POSTAL_ADDRESS: ${POSTAL_ADDRESS:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+    ports: ["127.0.0.1:${APP_PORT:-58300}:3000"]
+
+  # Opens the vault once the reveal date has passed, independently of the dashboard.
+  reveal:
+    <<: *defaults
+    image: ${STACK_NAME:-memory-book}-app
+    profiles: [app]
+    depends_on: [app]
+    environment: { CRON_SECRET: "${CRON_SECRET}" }
+    command:
+      - node
+      - -e
+      - |
+        const run = () => fetch("http://app:3000/api/cron/reveal", { headers: { authorization: "Bearer " + process.env.CRON_SECRET } })
+          .then((r) => r.ok || console.error("reveal check failed:", r.status), (e) => console.error("reveal check failed:", e.message));
+        setTimeout(run, 15000); setInterval(run, 600000);
+
+volumes:
+  db:
+  photos:

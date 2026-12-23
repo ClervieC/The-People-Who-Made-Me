@@ -1,0 +1,81 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/language";
+import { Notice, Postmark, Stamp } from "@/components/scrapbook";
+import { api, explain } from "@/lib/client/api";
+import type { Contribution, LetterChoice, LetterStatus } from "@/lib/client/useContribution";
+import { formatDay } from "@/lib/dates";
+
+export function LetterStep({ c }: { c: Contribution }) {
+  const { lang, L } = useLanguage();
+  const { choice, status } = c.letter;
+  const [address, setAddress] = useState("");
+  const [error, setError] = useState<unknown>(null);
+  const [stored, setStored] = useState(true);
+  const reveal = formatDay(c.info!.revealAt, c.info!.timezone, lang);
+
+  useEffect(() => {
+    if (choice !== "yes" || !stored) return;
+    let live = true;
+    api<{ address: string }>("participant/address").then((r) => live && setAddress(r.address), (e) => live && setError(e));
+    return () => { live = false; };
+  }, [choice, stored]);
+
+  async function save(next: { choice: LetterChoice; status: LetterStatus | null }) {
+    setError(null);
+    setStored(false);
+    try { await c.setLetter(next); } catch (e) { setError(e); }
+    setStored(true);
+  }
+
+  const choices: [LetterChoice, string][] = [
+    ["yes", L("Yes, I would love to send a handwritten letter.", "Oui, j’aimerais beaucoup envoyer une lettre manuscrite.")],
+    ["online", L("I would prefer to write my message directly online.", "Je préfère écrire mon message directement en ligne.")],
+    ["undecided", L("I haven’t decided yet.", "Je n’ai pas encore décidé.")],
+  ];
+  const statuses: [LetterStatus, string][] = [
+    ["planning", L("I am planning to send it.", "Je compte l’envoyer.")],
+    ["sent", L("I have sent it.", "Je l’ai envoyée.")],
+    ["unsure", L("I am not sure yet.", "Je ne sais pas encore.")],
+  ];
+
+  return (
+    <div className="space-y-10">
+      <Options legend={L("Your choice", "Ton choix")} name="letter" options={choices} value={choice} onPick={(v) => save({ choice: v, status: v === "yes" ? (status ?? "planning") : null })} />
+      {error ? <Notice tone="error">{explain(error, L)}</Notice> : null}
+
+      {choice === "yes" ? (
+        <>
+          <div className="border border-sand bg-[#f4eada] p-5 shadow-md sm:-rotate-1 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <p className="max-w-[13rem] border-2 border-rust p-3 font-medium leading-snug text-rust">{L(`Please do not open before ${reveal}`, `Merci de ne pas ouvrir avant le ${reveal}`)}</p>
+              <div className="flex"><Postmark className="hidden w-32 sm:block" /><Stamp className="w-14" /></div>
+            </div>
+            <address className="ml-auto mt-8 min-h-24 w-fit whitespace-pre-line font-serif text-2xl not-italic leading-snug sm:mr-8">{address || (error ? "" : "…")}</address>
+          </div>
+          <div className="space-y-4">
+            <p>{L("Write anything you want: a personal message, a memory, a story, some advice or simply a little note. Your letter will be included in the printed memory book.", "Écris ce que tu veux : un message, un souvenir, une histoire, un conseil ou juste un petit mot. Ta lettre aura sa place dans le livre imprimé.")}</p>
+            <p>{L("Please ", "Merci de ")}<strong>{L("seal the envelope", "bien fermer l’enveloppe")}</strong>{L(` and write “Please do not open before ${reveal}” on it. This website can lock what you type here, but it can’t stop me opening an envelope. That sentence is what keeps the surprise.`, ` et d’écrire dessus « Merci de ne pas ouvrir avant le ${reveal} ». Ce site peut protéger ce que tu écris ici, mais il ne peut pas m’empêcher d’ouvrir une enveloppe. C’est cette phrase qui garde la surprise.`)}</p>
+          </div>
+          <Options legend={L("Would you like to let me know when you’ve sent it?", "Tu veux me dire quand tu l’auras envoyée ?")} name="letter-status" options={statuses} value={status} onPick={(v) => save({ choice: "yes", status: v })} />
+        </>
+      ) : null}
+      {choice === "undecided" ? <p>{L("No rush. You can come back and choose until the deadline.", "Rien ne presse. Tu peux revenir choisir jusqu’à la date limite.")}</p> : null}
+    </div>
+  );
+}
+
+function Options<T extends string>({ legend, name, options, value, onPick }: { legend: string; name: string; options: [T, string][]; value: T | null; onPick: (v: T) => void }) {
+  return (
+    <fieldset>
+      <legend className="font-serif text-[1.65rem] font-semibold leading-tight">{legend}</legend>
+      <div className="mt-4 divide-y divide-sand border-y border-sand">
+        {options.map(([v, label]) => (
+          <label key={v} className="flex min-h-14 cursor-pointer items-center gap-4 px-2 py-3 hover:bg-sand/15 has-checked:bg-sand/25 has-checked:font-medium">
+            <input type="radio" name={name} className="size-5 shrink-0 accent-rust" checked={value === v} onChange={() => onPick(v)} />{label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
