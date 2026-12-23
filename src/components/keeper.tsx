@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Brand } from "@/components/brand";
 import { LanguageSwitch, useLanguage } from "@/components/language";
 import { Notice } from "@/components/scrapbook";
 import { ApiFailure, api, messageOf } from "@/lib/client/api";
@@ -18,7 +19,7 @@ export function Keeper() {
   useEffect(() => { queueMicrotask(() => { setToken(location.hash.slice(1)); setSelf(location.search === "?me"); }); }, []);
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 sm:px-8">
-      <header className="flex items-center justify-between py-4"><span className="whitespace-nowrap font-serif text-[1.05rem] font-semibold sm:text-xl">The People Who Made Me</span><LanguageSwitch /></header>
+      <header className="flex items-center justify-between py-4"><Brand /><LanguageSwitch /></header>
       <main className="sheet p-6 sm:p-12">
         <p className="hand">{L("Where the secret is kept", "Là où le secret est gardé")}</p>
         {token === null ? null : token ? <SetupVault token={token} self={self} /> : <UseVault />}

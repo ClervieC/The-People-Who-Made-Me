@@ -72,6 +72,28 @@ export async function downloadUrls(participantId: string, photoIds: string[], si
   return Object.fromEntries(photoIds.map((id, i) => [id, publicUrl(data[i].signedUrl ?? "")]));
 }
 
+const voicePath = (participantId: string, id: string) => `${participantId}/${id}/voice`;
+
+export async function voiceUploadUrl(participantId: string, id: string) {
+  const { data, error } = await storage().createSignedUploadUrl(voicePath(participantId, id));
+  if (error) throw error;
+  return publicUrl(data.signedUrl);
+}
+
+export const voiceStored = async (participantId: string, id: string) => !(await storage().info(voicePath(participantId, id))).error;
+
+export async function voiceUrl(participantId: string, id: string) {
+  const { data, error } = await storage().createSignedUrl(voicePath(participantId, id), 3600);
+  if (error) throw error;
+  return publicUrl(data.signedUrl);
+}
+
+export async function removeVoices(participantId: string, ids: string[]) {
+  if (!ids.length) return;
+  const { error } = await storage().remove(ids.map((id) => voicePath(participantId, id)));
+  if (error) console.error("Could not remove a stored voice message:", error.message);
+}
+
 export async function removePhotos(participantId: string, photoIds: string[]) {
   if (!photoIds.length) return;
   const { error } = await storage().remove(photoIds.flatMap((id) => SIZES.map((s) => path(participantId, id, s))));

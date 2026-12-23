@@ -58,6 +58,7 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 | Someone comes back later | On the same device, they enter their email on the home page. On another device, they open their personal link. Safari can forget the device after about a week without a visit. |
 | Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until you set the new one at `/keeper`. |
 | Reveal earlier | At `/keeper`, with the recovery file. |
+| Storage fills up | You get an email at 70 % and 90 %, and the dashboard shows a gauge. Upgrade the Supabase plan, set `STORAGE_LIMIT_GB` in Vercel to the new size, and redeploy. |
 | A letter arrives | **Letter arrived**, and leave it sealed. |
 | The vault doesn't open on the day | Wait a few minutes. If it still fails, open it by hand at `/keeper` with the recovery file. |
 
@@ -65,12 +66,15 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 
 Sent in the morning (Paris time) from your Gmail, once per person:
 
+- **25 October 2027**: people who chose a paper letter and haven't marked it as sent. The email points to their page for the address.
 - **1 November 2027**: everyone invited. People who have finished get a thank-you instead.
 - **15 and 29 November 2027**: only those who haven't pressed "I've finished".
 
-People who haven't written anything get a new link. Anyone invited less than two days before is skipped. Settings shows how many went out. The dates live in the `reminders` table.
+In November, people who haven't written anything get a new link. Anyone invited less than two days before is skipped. Settings shows how many went out. The dates live in the `reminders` table.
 
-After the reveal, **The Memories** and **Export & print** appear in the menu: ZIP archive, CSV, JSON, original photographs and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them.
+After the reveal, **The Memories**, **Export & print** and **Thank you** appear in the menu. Exports: ZIP archive, CSV, JSON, original photographs, voice messages and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them. **Thank you** emails everyone who took part, with your own words and an optional photograph. Send yourself a test first.
+
+Each person can also record one voice message of up to three minutes, or choose an audio file up to 20 MB. It is encrypted like everything else.
 
 Photographs are kept as sent when they are at most 3600 px and 6 MB. Larger ones and HEIC files become 3600 px JPEGs, enough for a full 30 cm page at 300 dpi.
 
@@ -82,7 +86,7 @@ From the project folder:
 npm run backup
 ```
 
-This saves the database and photographs to `~/memory-book-backups`. Contents stay encrypted, and photographs already saved aren't downloaded again. Names, emails and participation statuses are readable, so keep the folder private. `scripts/install-weekly-backup.sh` schedules it on a Mac every Sunday at 18:00. Run it by hand once more just after the deadline.
+This saves the database, photographs and voice messages to `~/memory-book-backups`. Contents stay encrypted, and photographs already saved aren't downloaded again. Names, emails and participation statuses are readable, so keep the folder private. `scripts/install-weekly-backup.sh` schedules it on a Mac every Sunday at 18:00. Run it by hand once more just after the deadline.
 
 To put back whatever is missing, without changing what's there:
 

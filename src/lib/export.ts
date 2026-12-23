@@ -20,6 +20,7 @@ export const contributionsJson = (people: Memory[]) => JSON.stringify(people.map
   answers: m.answers && Object.fromEntries(Object.entries(m.answers).filter(([k]) => k !== "photos")),
   photographs: m.answers?.photos.map((p, n) => ({ number: n + 1, id: p.id, caption: p.caption })) ?? [],
   letter: { choice: m.letter_choice, status: m.letter_status, deliveredAt: m.delivered_at, transcript: m.transcript },
+  voiceMessage: !!m.voice_id,
   unreadable: m.damaged || undefined,
 })), null, 2);
 

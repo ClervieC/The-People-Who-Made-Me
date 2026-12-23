@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Brand } from "@/components/brand";
 import { LanguageSwitch, suggestLanguage, useLanguage } from "@/components/language";
 import { Notice, Polaroid, Postmark, Stamp } from "@/components/scrapbook";
 import { api, explain } from "@/lib/client/api";
@@ -69,7 +70,7 @@ export function Welcome() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8">
       <header className="flex items-center justify-between pt-4">
-        <span className="whitespace-nowrap font-serif text-[1.05rem] font-semibold sm:text-xl">The People Who Made Me</span><LanguageSwitch />
+        <Brand /><LanguageSwitch />
       </header>
       <main className="mt-6 sm:mt-10">
         {missing || error ? (

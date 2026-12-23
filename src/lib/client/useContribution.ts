@@ -5,19 +5,21 @@ import {
   type Bytes, ctx, decrypt, decryptJson, deriveLink, encrypt, encryptJson, importAes, randomBytes, seal, unwrapContentKey, wrapContentKey,
 } from "../crypto";
 import { ApiFailure, api } from "./api";
+import { audioBlob, readAudio } from "./audio";
 import { preparePhoto, putFile } from "./images";
 import { currentLink } from "./link";
 
 export type LetterChoice = "yes" | "online" | "undecided";
 export type LetterStatus = "planning" | "sent" | "unsure";
 export type Letter = { choice: LetterChoice | null; status: LetterStatus | null };
+export type Voice = { id: string; url: string | null; failed?: boolean };
 export type SaveState = "idle" | "waiting" | "saving" | "saved" | "error";
 
 type Loaded = {
   participant: { id: string; first_name: string; last_name: string; email: string };
   ownerName: string; deadline: string; revealAt: string; timezone: string; locked: boolean; publicKey: string;
   contribution: { ciphertext: string; wrapped_key: string; version: number; submitted_at: string | null } | null;
-  photos: string[]; thumbs: Record<string, string>; letter: Letter;
+  photos: string[]; thumbs: Record<string, string>; letter: Letter; voice: { id: string; url: string } | null;
 };
 export type Info = Pick<Loaded, "ownerName" | "deadline" | "revealAt" | "timezone" | "locked"> & { firstName: string };
 
@@ -69,6 +71,7 @@ export function useContribution() {
   const [letter, setLetterState] = useState<Letter>({ choice: null, status: null });
   const [submittedAt, setSubmittedAt] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [voice, setVoice] = useState<Voice | null>(null);
   const [save, setSave] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<unknown>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -103,6 +106,19 @@ export function useContribution() {
       setAnswers(doc);
       setLetterState(data.letter);
       setSubmittedAt(data.contribution?.submitted_at ?? null);
+      if (data.voice) {
+        const { id: voiceId, url: address } = data.voice;
+        setVoice({ id: voiceId, url: null });
+        // Only if it hasn't been replaced while this was loading.
+        const show = (v: Voice) => { if (live) setVoice((now) => (now?.id === voiceId ? v : now)); };
+        void (async () => {
+          const res = await fetch(address);
+          if (!res.ok) throw new Error(`Status ${res.status}`);
+          const url = URL.createObjectURL(audioBlob(await decrypt(key, new Uint8Array(await res.arrayBuffer()), ctx.voice(id, voiceId))));
+          urls.push(url);
+          show({ id: voiceId, url });
+        })().catch((e) => { console.error("Could not load the voice message", e); show({ id: voiceId, url: null, failed: true }); });
+      }
       setInfo({ ownerName: data.ownerName, deadline: data.deadline, revealAt: data.revealAt, timezone: data.timezone, locked: data.locked, firstName: data.participant.first_name });
       await Promise.all(data.photos.map(async (photo) => {
         try {
@@ -167,6 +183,23 @@ export function useContribution() {
     update((a) => ({ ...a, photos: a.photos.filter((p) => p.id !== id) }));
   }, [update]);
 
+  const uploadVoice = useCallback(async (audio: Blob, onProgress: (fraction: number) => void) => {
+    const e = engine.current;
+    if (!e) return;
+    const plain = await readAudio(audio);
+    await flush(); // the key must be stored before anything is encrypted with it
+    const { id, url } = await api<{ id: string; url: string }>("participant/voice", "POST", {});
+    const locked = await encrypt(e.key, plain, ctx.voice(e.id, id));
+    await putFile(url, locked, (n) => onProgress(n / locked.length));
+    await api(`participant/voice/${id}`, "POST", {});
+    setVoice({ id, url: URL.createObjectURL(audioBlob(plain)) });
+  }, [flush]);
+
+  const removeVoice = useCallback(async () => {
+    await api("participant/voice", "DELETE");
+    setVoice(null);
+  }, []);
+
   const setLetter = useCallback(async (next: { choice: LetterChoice; status: LetterStatus | null }) => {
     const before = letter;
     setLetterState({ choice: next.choice, status: next.choice === "yes" ? next.status : null });
@@ -187,7 +220,7 @@ export function useContribution() {
     setSubmittedAt(res.submittedAt);
   }, [flush]);
 
-  return { answers, info, letter, submittedAt, thumbs, save, saveError, loadError, update, flush, uploadPhoto, removePhoto, setLetter, submit };
+  return { answers, info, letter, voice, uploadVoice, removeVoice, submittedAt, thumbs, save, saveError, loadError, update, flush, uploadPhoto, removePhoto, setLetter, submit };
 }
 
 export type Contribution = ReturnType<typeof useContribution>;

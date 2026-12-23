@@ -82,7 +82,7 @@ export function PhotosStep({ c }: { c: Contribution }) {
             </div>
           ) : (
             <>
-              <progress className="mt-2 h-2 w-full accent-rust" max={1} value={u.progress} aria-label={u.file.name} />
+              <progress className="mt-2 h-2 w-full" max={1} value={u.progress} aria-label={u.file.name} />
               <p className="text-[0.9375rem] text-umber">{u.progress === 0 ? L("Preparing and locking…", "Préparation et chiffrement…") : `${Math.round(u.progress * 100)} %`}</p>
             </>
           )}

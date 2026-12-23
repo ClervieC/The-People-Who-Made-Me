@@ -1,14 +1,16 @@
 import { db, getSettings, getVault } from "@/lib/server/db";
 import { emailReady } from "@/lib/server/email";
 import { route } from "@/lib/server/http";
+import { storageUsage } from "@/lib/server/storage";
 import { requireAdmin } from "@/lib/server/supabase";
 
-/** Names and statuses only. Nothing encrypted, and no photo counts or sizes. */
+/** Names and statuses only. Nothing encrypted, and no photo counts or sizes per person. */
 export const GET = route(async () => {
   await requireAdmin();
-  const [s, vault, people] = await Promise.all([
+  const [s, vault, storage, people] = await Promise.all([
     getSettings(),
     getVault(),
+    storageUsage().catch((e) => { console.error("Storage could not be checked:", e); return null; }),
     db()`
       select p.id, p.first_name, p.last_name, p.email, p.language, p.reminded_at,
         i.sent_at, i.opened_at, i.id is not null as invited,
@@ -24,7 +26,7 @@ export const GET = route(async () => {
       order by lower(p.first_name), lower(p.last_name)`,
   ]);
   return {
-    people,
+    people, storage,
     deadline: s.deadline_at, revealAt: s.reveal_at, timezone: s.timezone,
     deadlinePassed: s.deadline_passed, revealed: s.reveal_passed && !!vault, vaultReady: !!vault,
     emailReady: emailReady(),

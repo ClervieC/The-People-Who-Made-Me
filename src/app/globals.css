@@ -49,6 +49,10 @@
     field-sizing: content; min-height: calc(var(--rule) * 4); font-size: 1.125rem;
     background-image: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #c5a889aa calc(var(--rule) - 1px) var(--rule));
   }
+  progress { appearance: none; border: 0; color: var(--color-rust); background: #c5a88966; }
+  progress::-webkit-progress-bar { background: #c5a88966; }
+  progress::-webkit-progress-value { background: currentColor; }
+  progress::-moz-progress-bar { background: currentColor; }
   .ruled-page { min-height: calc(var(--rule) * 12); }
   .tape::before {
     content: ""; position: absolute; top: -0.8rem; left: 50%; width: 5.5rem; height: 1.55rem;

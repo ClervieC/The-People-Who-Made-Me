@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Brand } from "@/components/brand";
 import { LanguageSwitch, useLanguage } from "@/components/language";
 import { Notice } from "@/components/scrapbook";
 import { ApiFailure, explain } from "@/lib/client/api";
@@ -11,6 +12,7 @@ import { AboutStep } from "./about-step";
 import { LetterStep } from "./letter-step";
 import { PhotosStep } from "./photos-step";
 import { QuestionList } from "./questions";
+import { VoiceMessage } from "./voice";
 import { ReviewStep } from "./review-step";
 
 export function Contribute() {
@@ -38,7 +40,7 @@ export function Contribute() {
     { name: L("You", "Toi"), title: L("A little about you", "Un peu de toi"), intro: L("Just enough to place you in the story.", "Juste de quoi te situer dans l’histoire.") },
     { name: L("Memories", "Souvenirs"), title: L("Our memories", "Nos souvenirs"), intro: L("Answer the ones that make you smile and skip the rest.", "Réponds à celles qui te font sourire, passe les autres.") },
     { name: L("Message", "Message"), title: L("A message for me", "Un message pour moi"), intro: L("A line is lovely. Three pages are lovely too.", "Une ligne, c’est parfait. Trois pages aussi.") },
-    { name: L("Blank page", "Page libre"), title: L("A blank page", "Une page libre"), intro: L("No question this time. A story, a poem, a recipe, a terrible joke: it’s all yours.", "Pas de question cette fois. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi.") },
+    { name: L("Blank page", "Page libre"), title: L("A blank page", "Une page libre"), intro: L("No question this time. A story, a poem, a recipe, a terrible joke: it’s all yours. You can also leave a voice message, just below.", "Pas de question cette fois. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi. Tu peux aussi laisser un message vocal, juste en dessous.") },
     { name: L("Photos", "Photos"), title: L("Photographs", "Les photos"), intro: L("Between 2 and 10. Blurry ones are very welcome.", "Entre 2 et 10. Les floues sont les bienvenues.") },
     { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: L("Would you like to send a handwritten letter as part of your contribution?", "Aimerais-tu envoyer une lettre manuscrite avec ta contribution ?") },
     { name: L("Review", "Relecture"), title: L("One last look", "Un dernier regard"), intro: L("Read it over, change what you like, then press “I’ve finished”.", "Relis, change ce que tu veux, puis clique sur « J’ai fini ».") },
@@ -108,7 +110,7 @@ export function Contribute() {
           {current === 0 ? <AboutStep c={c} /> : null}
           {current === 1 ? <QuestionList c={c} questions={MEMORIES} /> : null}
           {current === 2 ? <QuestionList c={c} questions={MESSAGE} /> : null}
-          {current === 3 ? <QuestionList c={c} questions={FREE} /> : null}
+          {current === 3 ? <><QuestionList c={c} questions={FREE} /><VoiceMessage c={c} /></> : null}
           {current === 4 ? <PhotosStep c={c} /> : null}
           {current === 5 ? <LetterStep c={c} /> : null}
           {current === last ? <ReviewStep c={c} locked={locked} go={go} onDone={() => { moved.current = true; setFinished(true); }} /> : null}
@@ -149,7 +151,7 @@ function SaveStatus({ c, lastDay }: { c: Contribution; lastDay: string }) {
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-8">
-      <header className="flex items-center justify-between py-4"><span className="whitespace-nowrap font-serif text-[1.05rem] font-semibold sm:text-xl">The People Who Made Me</span><LanguageSwitch /></header>
+      <header className="flex items-center justify-between py-4"><Brand /><LanguageSwitch /></header>
       <main className="pb-6">{children}</main>
     </div>
   );

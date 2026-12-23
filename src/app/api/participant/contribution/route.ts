@@ -2,16 +2,17 @@ import { z } from "zod";
 import { db, getSettings, getVault } from "@/lib/server/db";
 import { ApiError, b64, body, route } from "@/lib/server/http";
 import { requireParticipant } from "@/lib/server/session";
-import { downloadUrls } from "@/lib/server/supabase";
+import { downloadUrls, voiceUrl } from "@/lib/server/supabase";
 
 export const GET = route(async () => {
   const me = await requireParticipant();
-  const [settings, vault, [contribution], photos, [letter]] = await Promise.all([
+  const [settings, vault, [contribution], photos, [letter], [voice]] = await Promise.all([
     getSettings(),
     getVault(),
     db()`select ciphertext, wrapped_key, version, submitted_at from public.contributions where participant_id = ${me.id}`,
     db()<{ id: string }[]>`select id from public.photos where participant_id = ${me.id} and uploaded_at is not null order by uploaded_at`,
     db()`select choice, status from public.letters where participant_id = ${me.id}`,
+    db()<{ id: string }[]>`select id from public.recordings where participant_id = ${me.id} and uploaded_at is not null`,
   ]);
   if (!vault) throw new ApiError(409, "NO_VAULT", "The vault isn't ready yet.");
   const ids = photos.map((p) => p.id);
@@ -26,6 +27,7 @@ export const GET = route(async () => {
     contribution: contribution ?? null,
     photos: ids,
     thumbs: await downloadUrls(me.id, ids, "thumb"),
+    voice: voice ? { id: voice.id, url: await voiceUrl(me.id, voice.id) } : null,
     letter: { choice: letter?.choice ?? null, status: letter?.status ?? null },
   };
 });

@@ -6,6 +6,7 @@ import { type Memory, forgetMemories, loadPhotos, useMemories } from "@/lib/clie
 import { ABOUT, FREE, MEMORIES, MESSAGE, RELATIONSHIPS, answerText, relationshipLabel } from "@/lib/contribution";
 import { extensionOf, fileName } from "@/lib/export";
 import { saveBlob, usePhotos } from "./photo";
+import { VoicePlayer } from "./voice";
 
 export function Memories() {
   const { data, error } = useMemories();
@@ -66,6 +67,7 @@ function Spread({ m }: { m: Memory }) {
             <button className="link mt-1 min-h-11 text-[0.9375rem]" onClick={() => download(p.id, i)}>Download original</button></li>))}</ul>
       ) : <p className="mt-6">Developing the photographs…</p>) : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
+      <VoicePlayer m={m} />
       <Transcript m={m} />
     </article>
   );

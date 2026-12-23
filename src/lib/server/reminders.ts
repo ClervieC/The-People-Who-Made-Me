@@ -1,6 +1,6 @@
 import "server-only";
 import { db, getSettings } from "./db";
-import { sendReminder } from "./email";
+import { sendLetterReminder, sendReminder } from "./email";
 import { inviteFresh } from "./invitations";
 import type { Participant } from "./session";
 
@@ -28,7 +28,11 @@ export async function sendDueReminders() {
     join lateral (select * from public.invitations where participant_id = p.id and revoked_at is null
       order by created_at desc limit 1) i on true
     left join public.contributions c on c.participant_id = p.id
-    where (${reminder.audience} = 'everyone' or c.submitted_at is null)
+    left join public.letters l on l.participant_id = p.id
+    where case ${reminder.audience}
+        when 'everyone' then true
+        when 'letters' then l.choice = 'yes' and l.status is distinct from 'sent' and l.delivered_at is null
+        else c.submitted_at is null end
       -- Someone invited in the last few days doesn't need a nudge yet.
       and (select min(created_at) from public.invitations where participant_id = p.id)
         < (${reminder.day}::date - 2)::timestamp at time zone ${settings.timezone}
@@ -42,8 +46,10 @@ export async function sendDueReminders() {
       values (${reminder.day}::date, ${person.id}) on conflict do nothing returning 1`;
     if (!claimed.length) continue;
     try {
+      const invitation = { id: person.invitation_id, on: person.invited_on };
+      if (reminder.audience === "letters") await sendLetterReminder(person, settings, invitation);
       // Nothing written yet: a fresh link can go straight into the email.
-      if (person.has_content) await sendReminder(person, settings, { id: person.invitation_id, on: person.invited_on }, person.finished);
+      else if (person.has_content) await sendReminder(person, settings, invitation, person.finished);
       else await inviteFresh(person, settings, "reminder");
       sent++;
     } catch (e) {

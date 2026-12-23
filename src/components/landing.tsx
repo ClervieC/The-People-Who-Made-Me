@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import logo from "@/assets/logo.webp";
 import { LanguageSwitch, useLanguage } from "./language";
 import { ReturnForm } from "./participant/return-form";
 import { Polaroid, Postmark, Stamp } from "./scrapbook";
@@ -7,11 +9,11 @@ export function Landing({ deadline }: { deadline: { en: string; fr: string } }) 
   const { lang, L } = useLanguage();
   return (
     <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <header className="flex justify-end pt-4"><LanguageSwitch /></header>
+      <header className="flex items-start justify-between pt-4"><Image src={logo} alt={L("Clervie smiling, in a collage with confetti and the words “30 ans”", "Clervie, tout sourire, dans un collage avec des confettis et « 30 ans »")} sizes="(min-width: 640px) 15rem, 12rem" preload className="-ml-3 w-48 sm:w-60" /><LanguageSwitch /></header>
       <main>
-        <section className="grid items-center gap-12 pt-6 lg:grid-cols-[1.05fr_1fr] lg:pt-10">
+        <section className="grid items-center gap-12 pt-4 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <h1 className="text-[clamp(3.25rem,9vw,6.25rem)] leading-[0.92] tracking-tight">The People<br />Who <em className="font-medium text-rust">Made</em> Me</h1>
+            <h1 className="text-[clamp(3.25rem,9vw,5.5rem)] leading-[0.92] tracking-tight">The People<br />Who <em className="font-medium text-rust">Made</em> Me</h1>
             <p className="mt-6 max-w-md font-serif text-2xl leading-snug">{L("A collection of memories, stories & little pieces of life.", "Une collection de souvenirs, d’histoires et de petits morceaux de vie.")}</p>
             <p className="mt-6 max-w-lg">{L(
               "For my 30th birthday, I’m making a real book, printed on paper, filled by the people I’ve loved, laughed with, worked with and travelled with.",

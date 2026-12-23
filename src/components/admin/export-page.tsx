@@ -3,7 +3,8 @@ import { downloadZip } from "client-zip";
 import Link from "next/link";
 import { useState } from "react";
 import { Notice } from "@/components/scrapbook";
-import { type Memory, loadPhotos, useMemories } from "@/lib/client/useMemories";
+import { audioType } from "@/lib/client/audio";
+import { type Memory, loadPhotos, loadVoice, useMemories } from "@/lib/client/useMemories";
 import { contributionsJson, extensionOf, folderOf, participantsCsv, writtenText } from "@/lib/export";
 import { saveBlob } from "./photo";
 
@@ -20,7 +21,9 @@ export function ExportPage() {
   const chosen = person ? all.filter((m) => m.id === person) : all;
   const total = chosen.reduce((n, m) => n + (m.answers?.photos.length ?? 0), 0);
 
-  async function archive(withText: boolean, withPhotos: boolean, name: string) {
+  const voices = chosen.filter((m) => m.voice_id && m.key);
+
+  async function archive(withText: boolean, withPhotos: boolean, withVoices: boolean, name: string) {
     setBusy(true);
     let done = 0;
     const missing: string[] = [];
@@ -36,6 +39,14 @@ export function ExportPage() {
           const blob = await p.load();
           yield { name: `${folderOf(m, all.indexOf(m))}/photo-${String(i + 1).padStart(2, "0")}.${extensionOf(blob)}`, input: blob };
         } catch (e) { console.error(e); missing.push(`${m.name}, photograph ${i + 1}`); }
+      }
+      if (withVoices) for (const [i, m] of voices.entries()) {
+        setStatus({ tone: "info", text: `Voice message ${i + 1} of ${voices.length}…` });
+        try {
+          const blob = (await loadVoice(m))!;
+          const extension = audioType(new Uint8Array(await blob.slice(0, 16).arrayBuffer()))?.extension ?? "m4a";
+          yield { name: `${folderOf(m, all.indexOf(m))}/voice-message.${extension}`, input: blob };
+        } catch (e) { console.error(e); missing.push(`${m.name}, voice message`); }
       }
     }
     try {
@@ -54,9 +65,10 @@ export function ExportPage() {
       <label className="mt-7 block max-w-sm">Include<select className="field mt-1" value={person} onChange={(e) => setPerson(e.target.value)}><option value="">Everyone</option>{all.map((m: Memory) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       {status ? <div className="mt-5"><Notice tone={status.tone}>{status.text}</Notice></div> : null}
       <ul className="mt-6 divide-y divide-sand border-y border-sand">
-        {row("Everything", `Words, captions, letters you’ve typed out and ${total} original photographs, in one folder per person.`, <button className="btn btn-main" disabled={busy} onClick={() => archive(true, true, "the-people-who-made-me.zip")}>Download all (ZIP)</button>)}
-        {row("Written contributions", "A readable text file for each person, plus the data files.", button("Download words (ZIP)", () => archive(true, false, "written-contributions.zip")))}
-        {row("Original photographs", "Print-size files, up to 3600 pixels on the long side.", button("Download photographs (ZIP)", () => archive(false, true, "photographs.zip")))}
+        {row("Everything", `Words, captions, letters you’ve typed out ${total} original photographs and ${voices.length} voice ${voices.length === 1 ? "message" : "messages"}, in one folder per person.`, <button className="btn btn-main" disabled={busy} onClick={() => archive(true, true, true, "the-people-who-made-me.zip")}>Download all (ZIP)</button>)}
+        {row("Written contributions", "A readable text file for each person, plus the data files.", button("Download words (ZIP)", () => archive(true, false, false, "written-contributions.zip")))}
+        {row("Original photographs", "Print-size files, up to 3600 pixels on the long side.", button("Download photographs (ZIP)", () => archive(false, true, false, "photographs.zip")))}
+        {voices.length ? row("Voice messages", "One audio file per person, to play on any computer or phone.", button("Download voices (ZIP)", () => archive(false, false, true, "voice-messages.zip"))) : null}
         {row("Participant list", "Names, emails, relationships and letter status, for a spreadsheet.", button("Download CSV", () => saveBlob(text(participantsCsv(chosen), "text/csv"), "participants.csv")))}
         {row("Contribution data", "Every answer in a structured file.", button("Download JSON", () => saveBlob(text(contributionsJson(chosen), "application/json"), "contributions.json")))}
         {row("Print layout", "30 × 30 cm pages, arranged person by person, to print or save as PDF.", <Link href="/admin/print" className="btn btn-quiet">Open print layout</Link>)}

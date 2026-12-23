@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { type Answers, emptyAnswers } from "../contribution";
 import { ctx, decrypt, decryptJson, importAes, unseal } from "../crypto";
 import { api, messageOf } from "./api";
+import { audioBlob } from "./audio";
 
 type Row = {
   id: string; first_name: string; last_name: string; email: string; language: string;
   ciphertext: string | null; sealed_key: string | null; started_at: string | null; updated_at: string | null; submitted_at: string | null;
-  letter_choice: string | null; letter_status: string | null; delivered_at: string | null; transcript: string | null; photo_ids: string[];
+  letter_choice: string | null; letter_status: string | null; delivered_at: string | null; transcript: string | null; photo_ids: string[]; voice_id: string | null;
 };
 export type Memory = Omit<Row, "ciphertext" | "sealed_key" | "photo_ids"> & { name: string; answers: Answers | null; key: CryptoKey | null; damaged: boolean };
 export type Memories = { people: Memory[]; timezone: string; ownerName: string };
@@ -45,6 +46,14 @@ export function useMemories() {
     return () => { live = false; };
   }, []);
   return { data, error };
+}
+
+export async function loadVoice(m: Memory): Promise<Blob | null> {
+  if (!m.key || !m.voice_id) return null;
+  const { url } = await api<{ url: string }>("admin/memories/voice", "POST", { id: m.id });
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("The voice message could not be downloaded");
+  return audioBlob(await decrypt(m.key, new Uint8Array(await res.arrayBuffer()), ctx.voice(m.id, m.voice_id)));
 }
 
 export async function loadPhotos(m: Memory, size: "full" | "thumb"): Promise<{ id: string; caption: string; load: () => Promise<Blob> }[]> {

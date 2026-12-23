@@ -152,4 +152,5 @@ export const ctx = {
   contentKey: (participantId: string) => `content-key:${participantId}`,
   photo: (participantId: string, photoId: string, size: "full" | "thumb") =>
     `photo:${participantId}:${photoId}:${size}`,
+  voice: (participantId: string, voiceId: string) => `voice:${participantId}:${voiceId}`,
 };

@@ -15,7 +15,7 @@ export function ReviewStep({ c, locked, go, onDone }: { c: Contribution; locked:
   const noName = !a.fullName.trim();
   const badEmail = !z.email().safeParse(a.email.trim()).success;
   const onePhoto = a.photos.length === 1;
-  const written = [...MEMORIES, ...MESSAGE, ...FREE].some((q) => answerText(a, q.key));
+  const written = [...MEMORIES, ...MESSAGE, ...FREE].some((q) => answerText(a, q.key)) || !!c.voice;
 
   async function finish() {
     setBusy(true);
@@ -47,7 +47,9 @@ export function ReviewStep({ c, locked, go, onDone }: { c: Contribution; locked:
         <div className="mt-4">{ABOUT.some((q) => answerText(a, q.key)) ? answers(ABOUT) : null}</div></>)}
       {section(L("Our memories", "Nos souvenirs"), 1, answers(MEMORIES))}
       {section(L("A message for me", "Un message pour moi"), 2, answers(MESSAGE))}
-      {section(L("A blank page", "Une page libre"), 3, answers(FREE))}
+      {section(L("A blank page", "Une page libre"), 3, <>
+        {c.voice && !answerText(a, "free") ? null : answers(FREE)}
+        {c.voice ? <div className="mt-4"><p className="mb-2 text-[0.9375rem] text-umber">{L("Your voice message", "Ton message vocal")}</p>{c.voice.url ? <audio controls preload="metadata" src={c.voice.url} className="w-full" aria-label={L("Your voice message", "Ton message vocal")} /> : <p>{L("Saved.", "Enregistré.")}</p>}</div> : null}</>)}
       {section(L("Photographs", "Les photos"), 4, a.photos.length ? (
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">{a.photos.map((p, i) => <li key={p.id} className="bg-white p-1.5 shadow">
           {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}

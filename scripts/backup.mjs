@@ -8,7 +8,8 @@ import postgres from "postgres";
 
 process.umask(0o077);
 const root = process.argv[2] ?? `${homedir()}/memory-book-backups`;
-const TABLES = ["settings", "vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries"];
+const TABLES = ["settings", "vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries", "recordings", "storage_alerts", "thanks_deliveries"];
+const LATER = new Set(TABLES.slice(TABLES.indexOf("reminders"))); // added by later migrations
 const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 1 });
 const files = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } }).storage.from("photographs");
 
@@ -18,8 +19,8 @@ try {
   const parts = await sql.begin("isolation level repeatable read read only", async (tx) => {
     const out = [];
     for (const t of TABLES) {
-      // Databases that haven't had the reminders migration yet.
-      if (t.startsWith("reminder") && !(await tx`select to_regclass(${`public.${t}`}) as found`)[0].found) { console.log(`No ${t} table yet, skipped.`); continue; }
+      // Databases that haven't had every migration yet.
+      if (LATER.has(t) && !(await tx`select to_regclass(${`public.${t}`}) as found`)[0].found) { console.log(`No ${t} table yet, skipped.`); continue; }
       out.push(`${JSON.stringify(t)}:${(await tx.unsafe(`select coalesce(json_agg(t), '[]')::text as rows from public.${t} t`))[0].rows}`);
     }
     return out;
@@ -41,6 +42,16 @@ try {
       await rename(`${target}.part`, target);
       fresh++;
     }
+  }
+  for (const r of (data.recordings ?? []).filter((x) => x.uploaded_at)) {
+    const target = `${root}/photos/${r.participant_id}/${r.id}/voice`;
+    if (await stat(target).then((s) => s.size > 0, () => false)) continue;
+    const { data: blob, error } = await files.download(`${r.participant_id}/${r.id}/voice`);
+    if (error) { missing.push(`${r.id}/voice`); continue; }
+    await mkdir(`${root}/photos/${r.participant_id}/${r.id}`, { recursive: true });
+    await writeFile(`${target}.part`, Buffer.from(await blob.arrayBuffer()));
+    await rename(`${target}.part`, target);
+    fresh++;
   }
   const name = `${root}/database-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
   await writeFile(name, text);

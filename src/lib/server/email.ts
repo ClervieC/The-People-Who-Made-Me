@@ -84,6 +84,49 @@ export async function sendReminder(person: Person, settings: Settings, invitatio
   await send(person, subject, `${fr ? "Bonjour" : "Hi"} {{first_name}},\n\n${opening}\n\n${how}\n\n{{my_name}}`, settings, null, { inReplyTo: messageId(invitation.id) });
 }
 
+/** Weeks before the deadline, because the post is slow. The address stays on the site, not in the email. */
+export async function sendLetterReminder(person: Person, settings: Settings, invitation: { id: string; on: Date }) {
+  const fr = person.language === "fr";
+  const day = formatDay(invitation.on, settings.timezone, person.language);
+  const subject = `Re: ${render(fr ? settings.email_subject_fr : settings.email_subject_en, person, settings, null, false)}`;
+  const body = fr
+    ? `Bonjour {{first_name}},
+
+Tu m’as dit que tu aimerais m’envoyer une lettre manuscrite, et ça me touche beaucoup. La poste prend parfois quelques semaines : si tu peux la poster ces jours-ci, elle arrivera à temps pour le livre, avant la fin du {{deadline}}.
+
+L’adresse est sur ta page, à l’étape « Lettre ». Pour y revenir, va sur ${appUrl()} et entre ton e-mail, si tu utilises le même appareil. Sinon, ouvre le lien personnel reçu le ${day}.
+
+Si ta lettre est déjà partie, merci ! Indique simplement « Je l’ai envoyée » sur ta page. Et si tu as changé d’avis, aucun souci : tu peux aussi écrire en ligne.
+
+{{my_name}}`
+    : `Hi {{first_name}},
+
+You told me you’d like to send a handwritten letter, and that means a lot to me. The post can take a few weeks, so if you can send it in the next few days, it will arrive in time for the book, before the end of {{deadline}}.
+
+The address is on your page, on the “Letter” step. To come back, go to ${appUrl()} and enter your email, if you’re on the same device. Otherwise, open the personal link you received on ${day}.
+
+If your letter is already on its way, thank you! Just choose “I have sent it” on your page. And if you’ve changed your mind, that’s fine: you can write online instead.
+
+{{my_name}}`;
+  await send(person, subject, body, settings, null, { inReplyTo: messageId(invitation.id) });
+}
+
+export const sendThanks = (person: Person, settings: Settings, subject: string, message: string, photo?: Buffer) =>
+  send(person, render(subject, person, settings, null, false), message, settings, null, {}, photo);
+
+export const sendStorageAlert = (email: string, percent: number, limitGb: number, settings: Settings) =>
+  send({ first_name: settings.owner_name, email, language: "fr" }, `Le stockage de ton livre est rempli à ${percent} %`, `Bonjour {{first_name}},
+
+Les photos et les messages vocaux occupent ${percent} % de l’espace disponible (${limitGb} Go). Une fois l’espace plein, les nouveaux envois risquent d’être refusés.
+
+Pour l’agrandir :
+1. Sur supabase.com, ouvre l’organisation du projet, puis « Billing », et passe à l’offre payante.
+2. Dans Vercel, ajoute la variable STORAGE_LIMIT_GB avec le nouvel espace en Go, puis redéploie.
+
+Tu pourras revenir à l’offre gratuite une fois tout téléchargé et l’espace libéré.
+
+The People Who Made Me`, settings, null, {});
+
 /** Ignored on a real (https) site, where writing private links to disk would defeat the secrecy. */
 const outboxDir = () => (process.env.APP_URL?.startsWith("https://") ? undefined : process.env.EMAIL_OUTBOX_DIR);
 
@@ -91,24 +134,24 @@ export const emailReady = () => gmailReady() || !!(process.env.RESEND_API_KEY &&
 
 type Thread = { messageId?: string; inReplyTo?: string };
 
-async function send(person: Person, subject: string, template: string, settings: Settings, link: string | null, thread: Thread): Promise<void> {
+async function send(person: Person, subject: string, template: string, settings: Settings, link: string | null, thread: Thread, photo?: Buffer): Promise<void> {
   const text = render(template, person, settings, link, false);
-  const html = `<div style="background:#EDE2D0;padding:32px 12px"><div style="max-width:560px;margin:auto;background:#FBF7F0;padding:36px 32px;color:#38332F;font-family:Georgia,serif;font-size:17px;line-height:1.6">${render(template, person, settings, link, true).replace(/\n/g, "<br>")}</div></div>`;
+  const html = `<div style="background:#EDE2D0;padding:32px 12px"><div style="max-width:560px;margin:auto;background:#FBF7F0;padding:36px 32px;color:#38332F;font-family:Georgia,serif;font-size:17px;line-height:1.6">${render(template, person, settings, link, true).replace(/\n/g, "<br>")}${photo ? '<img src="cid:photo" alt="" style="display:block;width:100%;height:auto;margin-top:28px">' : ""}</div></div>`;
 
   // For local development and tests only. The file contains private links.
   if (outboxDir()) {
     await mkdir(outboxDir()!, { recursive: true });
-    await appendFile(`${outboxDir()}/outbox.jsonl`, JSON.stringify({ to: person.email, subject, text, html, ...thread }) + "\n");
+    await appendFile(`${outboxDir()}/outbox.jsonl`, JSON.stringify({ to: person.email, subject, text, html, ...thread, photoBytes: photo?.length }) + "\n");
     return;
   }
-  if (gmailReady()) return sendWithGmail({ to: person.email, name: settings.owner_name, subject, text, html, thread });
+  if (gmailReady()) return sendWithGmail({ to: person.email, name: settings.owner_name, subject, text, html, thread, photo });
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
     throw new ApiError(503, "EMAIL_NOT_CONFIGURED", "Email isn't set up yet. Add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel, then redeploy.");
   }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env("EMAIL_FROM"), to: person.email, reply_to: process.env.EMAIL_REPLY_TO || undefined, subject, text, html, headers: thread.inReplyTo ? { "In-Reply-To": thread.inReplyTo, References: thread.inReplyTo } : thread.messageId ? { "Message-ID": thread.messageId } : undefined }),
+    body: JSON.stringify({ from: env("EMAIL_FROM"), to: person.email, reply_to: process.env.EMAIL_REPLY_TO || undefined, subject, text, html, attachments: photo && [{ filename: "photo.jpg", content: photo.toString("base64"), content_id: "photo" }], headers: thread.inReplyTo ? { "In-Reply-To": thread.inReplyTo, References: thread.inReplyTo } : thread.messageId ? { "Message-ID": thread.messageId } : undefined }),
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {

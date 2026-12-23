@@ -34,6 +34,10 @@ export function explain(e: unknown, L: (en: string, fr: string) => string): stri
     case "ONE_PHOTO": return L("Please add at least one more photograph, or remove the one you added.", "Ajoute au moins une autre photo, ou retire celle que tu as ajoutée.");
     case "NO_ADDRESS": return L("The postal address isn’t available yet. Please come back a little later.", "L’adresse postale n’est pas encore disponible. Reviens un peu plus tard.");
     case "UNREADABLE_PHOTO": return L("We couldn’t read this file. Try a JPG, PNG or HEIC photograph.", "Impossible de lire ce fichier. Essaie une photo JPG, PNG ou HEIC.");
+    case "MIC_BLOCKED": return L("The microphone is blocked. Allow it for this site in your browser, or choose an audio file instead.", "Le micro est bloqué. Autorise-le pour ce site dans ton navigateur, ou choisis plutôt un fichier audio.");
+    case "NO_MIC": return L("No microphone was found. You can choose an audio file instead.", "Aucun micro trouvé. Tu peux choisir un fichier audio à la place.");
+    case "UNREADABLE_AUDIO": return L("We couldn’t read this recording. Try an M4A, MP3 or WAV file.", "Impossible de lire cet enregistrement. Essaie un fichier M4A, MP3 ou WAV.");
+    case "AUDIO_TOO_LONG": return L("This file is too large. Please keep it under 20 MB.", "Ce fichier est trop lourd. Il doit faire moins de 20 Mo.");
     default: return L("Something went wrong. Please try again in a moment.", "Un problème est survenu. Réessaie dans un instant.");
   }
 }

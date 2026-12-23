@@ -7,7 +7,7 @@ import { formatDay, formatMoment, fromLocalInput, toLocalInput } from "@/lib/dat
 type Values = { owner_name: string; timezone: string; deadline_at: string; reveal_at: string; email_subject_en: string; email_body_en: string; email_subject_fr: string; email_body_fr: string };
 type Vault = { unlockAt: string; createdAt: string; fingerprint: string; released: boolean } | null;
 
-type Reminder = { day: string; audience: "everyone" | "unfinished"; sent: number };
+type Reminder = { day: string; audience: "everyone" | "unfinished" | "letters"; sent: number };
 
 export function SettingsForm() {
   const [v, setV] = useState<Values | null>(null);
@@ -53,7 +53,7 @@ export function SettingsForm() {
       <section className="space-y-4">
         <h2 className="text-3xl">Automatic reminders</h2>
         <ul className="divide-y divide-sand border-y border-sand">{reminders.map((r) => <li key={r.day} className="flex flex-wrap justify-between gap-x-6 py-3">
-          <span><strong>{formatDay(`${r.day}T12:00:00Z`, "UTC")}</strong>, {r.audience === "everyone" ? "to everyone invited" : "to those who haven’t pressed “I’ve finished”"}</span>
+          <span><strong>{formatDay(`${r.day}T12:00:00Z`, "UTC")}</strong>, {r.audience === "everyone" ? "to everyone invited" : r.audience === "letters" ? "to those planning a letter they haven’t sent" : "to those who haven’t pressed “I’ve finished”"}</span>
           <span className="text-umber">{r.sent ? `Sent to ${r.sent}` : "Not sent yet"}</span></li>)}</ul>
       </section>
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}

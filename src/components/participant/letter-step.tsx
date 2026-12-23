@@ -12,6 +12,7 @@ export function LetterStep({ c }: { c: Contribution }) {
   const [address, setAddress] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [stored, setStored] = useState(true);
+  const lastDay = formatDay(new Date(new Date(c.info!.deadline).getTime() - 1000), c.info!.timezone, lang);
   const reveal = formatDay(c.info!.revealAt, c.info!.timezone, lang);
 
   useEffect(() => {
@@ -55,6 +56,7 @@ export function LetterStep({ c }: { c: Contribution }) {
           </div>
           <div className="space-y-4">
             <p>{L("Write anything you want: a personal message, a memory, a story, some advice or simply a little note. Your letter will be included in the printed memory book.", "Écris ce que tu veux : un message, un souvenir, une histoire, un conseil ou juste un petit mot. Ta lettre aura sa place dans le livre imprimé.")}</p>
+            <p>{L(`Try to post it about four weeks before ${lastDay}, so it arrives in time for the book.`, `Si possible, poste-la environ quatre semaines avant le ${lastDay}, pour qu’elle arrive à temps pour le livre.`)}</p>
             <p>{L("Please ", "Merci de ")}<strong>{L("seal the envelope", "bien fermer l’enveloppe")}</strong>{L(` and write “Please do not open before ${reveal}” on it. This website can lock what you type here, but it can’t stop me opening an envelope. That sentence is what keeps the surprise.`, ` et d’écrire dessus « Merci de ne pas ouvrir avant le ${reveal} ». Ce site peut protéger ce que tu écris ici, mais il ne peut pas m’empêcher d’ouvrir une enveloppe. C’est cette phrase qui garde la surprise.`)}</p>
           </div>
           <Options legend={L("Would you like to let me know when you’ve sent it?", "Tu veux me dire quand tu l’auras envoyée ?")} name="letter-status" options={statuses} value={status} onPick={(v) => save({ choice: "yes", status: v })} />

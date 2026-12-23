@@ -12,7 +12,7 @@ type Person = PersonInput & {
   started: boolean; has_content: boolean; completed: boolean;
   letter_choice: string | null; letter_status: string | null; delivered_at: string | null;
 };
-type Overview = { people: Person[]; deadline: string; revealAt: string; timezone: string; deadlinePassed: boolean; revealed: boolean; vaultReady: boolean; emailReady: boolean; addressReady: boolean };
+type Overview = { people: Person[]; storage: { percent: number; limitGb: number } | null; deadline: string; revealAt: string; timezone: string; deadlinePassed: boolean; revealed: boolean; vaultReady: boolean; emailReady: boolean; addressReady: boolean };
 
 const progressOf = (p: Person) => (p.completed ? "Completed" : p.started ? "Started" : "Not started");
 const letterOf = (p: Person) => p.delivered_at ? "Delivered" : p.letter_status === "sent" ? "Sent"
@@ -81,6 +81,11 @@ export function Dashboard() {
         <dl className="mt-7 grid grid-cols-2 border-y border-brown/50 sm:grid-cols-4 lg:grid-cols-7">
           {stats.map(([label, n]) => <div key={label} className="flex flex-col-reverse justify-end py-4 pr-3"><dt className="text-[0.9375rem] text-umber">{label}</dt><dd className="font-serif text-4xl font-semibold">{n}</dd></div>)}
         </dl>
+        {data.storage ? <div className="mt-5 max-w-md">
+          <label className="block text-[0.9375rem] text-umber" htmlFor="storage">Space for photographs and voice messages: {data.storage.percent}% of {data.storage.limitGb} GB used</label>
+          <progress id="storage" className={`mt-1 h-2 w-full ${data.storage.percent >= 70 ? "text-rust" : "text-brown"}`} max={100} value={Math.min(data.storage.percent, 100)} />
+          {data.storage.percent >= 70 ? <p className="mt-2 text-rust">Upgrade the Supabase plan before it’s full, or new photographs may be refused. Then set STORAGE_LIMIT_GB in Vercel and redeploy.</p> : null}
+        </div> : null}
       </section>
 
       {!data.vaultReady || !data.emailReady || !data.addressReady ? (
