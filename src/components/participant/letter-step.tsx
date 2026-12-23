@@ -5,6 +5,7 @@ import { Notice, Postmark, Stamp } from "@/components/scrapbook";
 import { api, explain } from "@/lib/client/api";
 import type { Contribution, LetterChoice, LetterStatus } from "@/lib/client/useContribution";
 import { formatDay } from "@/lib/dates";
+import { Card } from "./parts";
 
 export function LetterStep({ c }: { c: Contribution }) {
   const { lang, L } = useLanguage();
@@ -41,8 +42,8 @@ export function LetterStep({ c }: { c: Contribution }) {
   ];
 
   return (
-    <div className="space-y-10">
-      <Options legend={L("Your choice", "Ton choix")} name="letter" options={choices} value={choice} onPick={(v) => save({ choice: v, status: v === "yes" ? (status ?? "planning") : null })} />
+    <div className="space-y-8">
+      <Card tone={0} done={!!choice}><Options legend={L("Your choice", "Ton choix")} name="letter" options={choices} value={choice} onPick={(v) => save({ choice: v, status: v === "yes" ? (status ?? "planning") : null })} /></Card>
       {error ? <Notice tone="error">{explain(error, L)}</Notice> : null}
 
       {choice === "yes" ? (
@@ -54,15 +55,15 @@ export function LetterStep({ c }: { c: Contribution }) {
             </div>
             <address className="ml-auto mt-8 min-h-24 w-fit whitespace-pre-line font-display text-2xl not-italic leading-snug sm:mr-8">{address || (error ? "" : "…")}</address>
           </div>
-          <div className="space-y-4">
+          <Card tone={1} className="space-y-4">
             <p>{L("Write anything you want: a personal message, a memory, a story, some advice or simply a little note. Your letter will be included in the printed memory book.", "Écris ce que tu veux : un message, un souvenir, une histoire, un conseil ou juste un petit mot. Ta lettre aura sa place dans le livre imprimé.")}</p>
             <p>{L(`Try to post it about four weeks before ${lastDay}, so it arrives in time for the book.`, `Si possible, poste-la environ quatre semaines avant le ${lastDay}, pour qu’elle arrive à temps pour le livre.`)}</p>
             <p>{L("Please ", "Merci de ")}<strong>{L("seal the envelope", "bien fermer l’enveloppe")}</strong>{L(` and write “Please do not open before ${reveal}” on it. This website can lock what you type here, but it can’t stop me opening an envelope. That sentence is what keeps the surprise.`, ` et d’écrire dessus « Merci de ne pas ouvrir avant le ${reveal} ». Ce site peut protéger ce que tu écris ici, mais il ne peut pas m’empêcher d’ouvrir une enveloppe. C’est cette phrase qui garde la surprise.`)}</p>
-          </div>
-          <Options legend={L("Would you like to let me know when you’ve sent it?", "Tu veux me dire quand tu l’auras envoyée ?")} name="letter-status" options={statuses} value={status} onPick={(v) => save({ choice: "yes", status: v })} />
+          </Card>
+          <Card tone={2} done={status === "sent"}><Options legend={L("Would you like to let me know when you’ve sent it?", "Tu veux me dire quand tu l’auras envoyée ?")} name="letter-status" options={statuses} value={status} onPick={(v) => save({ choice: "yes", status: v })} /></Card>
         </>
       ) : null}
-      {choice === "undecided" ? <p>{L("No rush. You can come back and choose until the deadline.", "Rien ne presse. Tu peux revenir choisir jusqu’à la date limite.")}</p> : null}
+      {choice === "undecided" ? <p className="text-center">{L("No rush. You can come back and choose until the deadline.", "Rien ne presse. Tu peux revenir choisir jusqu’à la date limite.")}</p> : null}
     </div>
   );
 }
@@ -70,10 +71,10 @@ export function LetterStep({ c }: { c: Contribution }) {
 function Options<T extends string>({ legend, name, options, value, onPick }: { legend: string; name: string; options: [T, string][]; value: T | null; onPick: (v: T) => void }) {
   return (
     <fieldset>
-      <legend className="font-display text-[1.65rem] font-semibold leading-tight">{legend}</legend>
-      <div className="mt-4 divide-y divide-sky border-y border-sky">
+      <legend className="font-display text-[1.45rem] sm:text-[1.65rem] font-semibold leading-tight">{legend}</legend>
+      <div className="mt-4 space-y-3">
         {options.map(([v, label]) => (
-          <label key={v} className="flex min-h-14 cursor-pointer items-center gap-4 px-2 py-3 hover:bg-sky/15 has-checked:bg-sky/25 has-checked:font-medium">
+          <label key={v} className="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl border-2 border-sky px-4 py-3 hover:bg-mist has-checked:border-raspberry has-checked:bg-[#fff3f7] has-checked:font-medium">
             <input type="radio" name={name} className="size-5 shrink-0 accent-raspberry" checked={value === v} onChange={() => onPick(v)} />{label}
           </label>
         ))}

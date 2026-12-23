@@ -60,10 +60,10 @@ export function PhotosStep({ c }: { c: Contribution }) {
   return (
     <div className="space-y-8">
       {room > 0 ? (
-        <label className="flex min-h-36 flex-col items-center justify-center border-2 border-dashed border-azure/60 bg-white/40 p-6 text-center hover:bg-sky/20 has-focus-visible:outline-3 has-focus-visible:outline-raspberry">
+        <label className="flex min-h-44 flex-col items-center justify-center rounded-[1.75rem] border-[3px] border-dashed border-azure bg-white p-6 text-center hover:bg-sky/20 has-focus-visible:outline-3 has-focus-visible:outline-raspberry">
           <input type="file" className="sr-only" accept={ACCEPT} multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-          <span className="font-display text-2xl font-semibold">{L("Choose photographs", "Choisir des photos")}</span>
-          <span className="mt-1 text-slate">{photos.length === 0 ? L("JPG, PNG or HEIC, straight from your phone is fine", "JPG, PNG ou HEIC, directement depuis ton téléphone") : L(`Room for ${room} more`, `Encore ${room} possibles`)}</span>
+          <span className="btn btn-main pointer-events-none text-lg">{L("Choose photographs", "Choisir des photos")}</span>
+          <span className="mt-3 text-slate">{photos.length === 0 ? L("JPG, PNG or HEIC, straight from your phone is fine", "JPG, PNG ou HEIC, directement depuis ton téléphone") : L(`Room for ${room} more`, `Encore ${room} possibles`)}</span>
         </label>
       ) : <Notice>{L("That’s all 10. Replace or remove one to change your selection.", "Tu as tes 10 photos. Remplace ou retire-en une pour changer ta sélection.")}</Notice>}
       {skipped > 0 ? <Notice tone="error">{L(`Only 10 photographs fit, so ${skipped} weren’t added.`, `Il n’y a de place que pour 10 photos : ${skipped} n’ont pas été ajoutées.`)}</Notice> : null}
@@ -71,7 +71,7 @@ export function PhotosStep({ c }: { c: Contribution }) {
       {error ? <Notice tone="error">{explain(error, L)}</Notice> : null}
 
       {uploads.map((u) => (
-        <div key={u.key} className="border border-sky bg-white/50 p-4">
+        <div key={u.key} className="rounded-2xl border border-sky bg-white p-4">
           <p className="truncate font-medium">{u.file.name}</p>
           {u.error ? (
             <div className="mt-2 text-raspberry" role="alert">{explain(u.error, L)}
@@ -91,8 +91,8 @@ export function PhotosStep({ c }: { c: Contribution }) {
 
       <ol className="grid gap-8 sm:grid-cols-2">
         {photos.map((p, i) => (
-          <li key={p.id} className="border border-sky/70 bg-white p-3 shadow-md" data-photo={p.id}>
-            <div className="flex aspect-square items-center justify-center bg-mist">
+          <li key={p.id} className={`sheet p-3 ${i % 2 ? "sm:rotate-1" : "sm:-rotate-1"}`} data-photo={p.id}>
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-mist">
               {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
               {c.thumbs[p.id] ? <img src={c.thumbs[p.id]} alt={p.caption || L(`Photograph ${i + 1}`, `Photo ${i + 1}`)} className="h-full w-full object-contain" /> : <span className="text-slate">{L("Loading…", "Chargement…")}</span>}
             </div>

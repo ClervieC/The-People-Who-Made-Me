@@ -2,10 +2,10 @@ export type Lang = "en" | "fr";
 const locale = (l: Lang) => (l === "fr" ? "fr-FR" : "en-GB");
 
 export const formatDay = (d: Date | string, timeZone: string, lang: Lang = "en") =>
-  new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", { dateStyle: "long", timeZone }).format(new Date(d));
+  new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", { dateStyle: "long", timeZone }).format(new Date(d)).replace(lang === "fr" ? /^1 / : /$^/, "1er ");
 
 export const formatMoment = (d: Date | string, timeZone: string, lang: Lang = "en") =>
-  new Intl.DateTimeFormat(locale(lang), { dateStyle: "long", timeStyle: "short", timeZone }).format(new Date(d));
+  new Intl.DateTimeFormat(locale(lang), { dateStyle: "long", timeStyle: "short", timeZone }).format(new Date(d)).replace(lang === "fr" ? /^1 / : /$^/, "1er ");
 
 /** "2027-12-25T09:00" as read on a wall clock in `timeZone`. */
 export function toLocalInput(d: Date | string, timeZone: string): string {

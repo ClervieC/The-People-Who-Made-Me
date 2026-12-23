@@ -3,23 +3,27 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitch, useLanguage } from "@/components/language";
-import { Confetti, Notice } from "@/components/scrapbook";
+import { Notice } from "@/components/scrapbook";
 import { ApiFailure, explain } from "@/lib/client/api";
 import { type Contribution, useContribution } from "@/lib/client/useContribution";
-import { FREE, MEMORIES, MESSAGE } from "@/lib/contribution";
+import { ABOUT, FREE, MEMORIES, MESSAGE, type Question, answerText } from "@/lib/contribution";
 import { formatDay } from "@/lib/dates";
 import { AboutStep } from "./about-step";
 import { LetterStep } from "./letter-step";
+import { Banner } from "./parts";
 import { PhotosStep } from "./photos-step";
 import { QuestionList } from "./questions";
+import { Recap } from "./recap";
 import { VoiceMessage } from "./voice";
 import { ReviewStep } from "./review-step";
+import { Summary } from "./summary";
 
 export function Contribute() {
   const { lang, L } = useLanguage();
   const c = useContribution();
   const [step, setStep] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [justFinished, setJustFinished] = useState(false);
   const top = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -27,12 +31,13 @@ export function Contribute() {
     if (!moved.current) return;
     window.scrollTo({ top: 0 });
     top.current?.focus({ preventScroll: true });
-  }, [step, finished]);
+  }, [step, editing]);
 
   const go = (next: number) => {
     moved.current = true;
     void c.flush().catch(() => {});
-    setFinished(false);
+    setEditing(true);
+    setJustFinished(false);
     setStep(next);
   };
 
@@ -66,67 +71,62 @@ export function Contribute() {
   const lastDay = formatDay(new Date(new Date(c.info.deadline).getTime() - 1000), c.info.timezone, lang);
   const locked = c.info.locked || (c.saveError instanceof ApiFailure && c.saveError.code === "DEADLINE_PASSED");
   const last = steps.length - 1;
-  const current = locked ? last : step;
+  // Someone who has finished comes back to a summary, not to the form.
+  const recap = !locked && !editing && !!c.submittedAt;
+  const a = c.answers;
+  const has = (questions: Question[]) => questions.some((q) => answerText(a, q.key));
+  const filled = [!!a.relationship || has(ABOUT), has(MEMORIES), has(MESSAGE), has(FREE) || !!c.voice, a.photos.length > 1, !!c.letter.choice, !!c.submittedAt];
 
-  if (finished) {
+  if (locked) {
     return (
       <Frame>
-        <Confetti />
-        <div className="sheet settle mx-auto max-w-2xl p-7 sm:p-14">
-          <p className="hand">{L("Tucked safely between the pages", "Bien rangé entre les pages")}</p>
-          <h1 ref={top} tabIndex={-1} className="mt-2 text-5xl outline-none">{L(`Thank you, ${c.info.firstName}.`, `Merci, ${c.info.firstName}.`)}</h1>
-          <p className="mt-6">{L(
-            `Your contribution is in the book and sealed. ${c.info.ownerName} will see that you’ve taken part, but not a word of what you wrote.`,
-            `Ta contribution est dans le livre, bien scellée. ${c.info.ownerName} verra que tu as participé, mais pas un mot de ce que tu as écrit.`)}</p>
-          <p className="mt-4">{L(`Thought of something else? Come back whenever you like and change anything until ${lastDay}.`, `Autre chose te revient ? Reviens quand tu veux et modifie ce que tu veux jusqu’au ${lastDay}.`)}</p>
-          {c.letter.choice === "yes" && c.letter.status !== "sent" ? <p className="mt-4">{L("Once your letter is in the post, come back and mark it as sent.", "Une fois ta lettre postée, reviens l’indiquer comme envoyée.")}</p> : null}
-          <button className="btn btn-quiet mt-8" onClick={() => go(last)}>{L("Go back to my page", "Revenir à ma page")}</button>
-        </div>
+        <Notice>{L("The deadline has passed. Your pages are sealed and can’t be changed any more, but you can read them here.", "La date limite est passée. Tes pages sont scellées et ne peuvent plus être modifiées, mais tu peux les relire ici.")}</Notice>
+        <article className="mt-5 space-y-8"><Banner tone={0} art={6}><h1 className="text-[clamp(2.1rem,7vw,3.5rem)]">{L("Your pages", "Tes pages")}</h1></Banner><Summary c={c} /></article>
       </Frame>
     );
   }
+  if (recap) return <Frame><article><Recap c={c} go={go} justFinished={justFinished} lastDay={lastDay} heading={top} /></article></Frame>;
 
   return (
     <Frame>
-      {!locked ? (
-        <nav aria-label={L("Sections", "Étapes")}>
-          <p className="mb-2 font-medium sm:hidden">{L(`Step ${step + 1} of ${steps.length}`, `Étape ${step + 1} sur ${steps.length}`)}</p>
-          <ol className="grid grid-cols-7 gap-1">
-            {steps.map((s, i) => (
-              <li key={s.name}>
-                <button type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined} aria-label={`${i + 1}. ${s.title}`}
-                  className={`block min-h-11 w-full border-t-[6px] pt-2 text-left text-[0.9375rem] ${i === step ? "border-raspberry font-semibold" : i < step ? "border-azure" : "border-sky text-slate"}`}>
-                  <span className="hidden sm:inline">{s.name}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : <Notice>{L("The deadline has passed. Your pages are sealed and can’t be changed any more, but you can read them here.", "La date limite est passée. Tes pages sont scellées et ne peuvent plus être modifiées, mais tu peux les relire ici.")}</Notice>}
+      <nav aria-label={L("Sections", "Étapes")}>
+        {c.submittedAt ? <button className="link min-h-11" onClick={() => { moved.current = true; void c.flush().catch(() => {}); setEditing(false); }}>{L("Back to my summary", "Revenir à mon résumé")}</button> : null}
+        <p className="mb-1 font-medium sm:hidden">{L(`Step ${step + 1} of ${steps.length}`, `Étape ${step + 1} sur ${steps.length}`)}</p>
+        <ol className="relative grid grid-cols-7">
+          <li aria-hidden="true" className="absolute inset-x-[7%] top-[1.3rem] h-1 rounded-full bg-sky" />
+          {steps.map((s, i) => (
+            <li key={s.name} className="relative">
+              <button type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined} aria-label={`${i + 1}. ${s.title}`}
+                className={`flex min-h-11 w-full flex-col items-center gap-1 pt-1 text-[0.9375rem] ${i === step ? "font-semibold" : "text-slate hover:text-navy"}`}>
+                <span className={`grid size-9 place-items-center rounded-full border-[3px] font-display font-semibold ${i === step ? "border-raspberry bg-raspberry text-white" : filled[i] ? "border-ocean bg-ocean text-white" : "border-sky bg-white"}`}>{filled[i] && i !== step ? "✓" : i + 1}</span>
+                <span className="hidden sm:inline">{s.name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-      <article className="sheet mt-4 px-5 py-8 sm:px-12 sm:py-12">
-        <h1 ref={top} tabIndex={-1} className="text-[clamp(2.5rem,7vw,3.75rem)] outline-none">{locked ? L("Your pages", "Tes pages") : steps[current].title}</h1>
-        {!locked ? <p className="mt-3 max-w-xl text-lg">{steps[current].intro}</p> : null}
-        <div className="mt-10">
-          {current === 0 ? <AboutStep c={c} /> : null}
-          {current === 1 ? <QuestionList c={c} questions={MEMORIES} /> : null}
-          {current === 2 ? <QuestionList c={c} questions={MESSAGE} /> : null}
-          {current === 3 ? <><QuestionList c={c} questions={FREE} /><VoiceMessage c={c} /></> : null}
-          {current === 4 ? <PhotosStep c={c} /> : null}
-          {current === 5 ? <LetterStep c={c} /> : null}
-          {current === last ? <ReviewStep c={c} locked={locked} go={go} onDone={() => { moved.current = true; setFinished(true); }} /> : null}
-        </div>
+      <article className="mt-5 space-y-8">
+        <Banner tone={step + 1} art={step}>
+          <h1 ref={top} tabIndex={-1} className="text-[clamp(2.1rem,7vw,3.5rem)] outline-none">{steps[step].title}</h1>
+          <p className="mt-2 max-w-lg sm:text-lg">{steps[step].intro}</p>
+        </Banner>
+        {step === 0 ? <AboutStep c={c} /> : null}
+        {step === 1 ? <QuestionList c={c} questions={MEMORIES} /> : null}
+        {step === 2 ? <QuestionList c={c} questions={MESSAGE} /> : null}
+        {step === 3 ? <><QuestionList c={c} questions={FREE} /><VoiceMessage c={c} /></> : null}
+        {step === 4 ? <PhotosStep c={c} /> : null}
+        {step === 5 ? <LetterStep c={c} /> : null}
+        {step === last ? <ReviewStep c={c} go={go} onDone={() => { moved.current = true; setJustFinished(true); setEditing(false); }} /> : null}
       </article>
 
-      {!locked ? (
-        <div className="sticky bottom-0 z-10 mt-4 border-t border-sky bg-white px-1 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center justify-between gap-3">
-            <button className="btn btn-quiet" onClick={() => go(step - 1)} disabled={step === 0}>{L("Back", "Retour")}</button>
-            <SaveStatus c={c} lastDay={lastDay} />
-            {step < last ? <button className="btn btn-main" onClick={() => go(step + 1)}>{L("Next", "Suivant")}</button> : <span className="w-20" />}
-          </div>
+      <div className="sticky bottom-0 z-10 mt-6 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between gap-3 rounded-full border border-sky bg-white p-1.5 shadow-lg">
+          <button className="btn btn-quiet" onClick={() => go(step - 1)} disabled={step === 0}>{L("Back", "Retour")}</button>
+          <SaveStatus c={c} lastDay={lastDay} />
+          {step < last ? <button className="btn btn-main" onClick={() => go(step + 1)}>{L("Next", "Suivant")}</button> : <span className="w-20" />}
         </div>
-      ) : null}
+      </div>
     </Frame>
   );
 }

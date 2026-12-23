@@ -44,6 +44,7 @@ describe("dates", () => {
     const deadline = new Date("2027-12-01T00:00:00+01:00");
     expect(formatDay(new Date(deadline.getTime() - 1000), "Europe/Paris", "en")).toBe("November 30, 2027");
     expect(formatDay(new Date(deadline.getTime() - 1000), "Europe/Paris", "fr")).toBe("30 novembre 2027");
+    expect(formatDay(deadline, "Europe/Paris", "fr")).toBe("1er décembre 2027");
   });
   it.each(["2027-12-25T09:00", "2027-07-14T23:30", "2027-03-28T03:30", "2027-10-31T12:00"])("round-trips %s", (local) => {
     expect(toLocalInput(fromLocalInput(local, "Europe/Paris"), "Europe/Paris")).toBe(local);

@@ -5,6 +5,7 @@ import { Notice } from "@/components/scrapbook";
 import { ApiFailure, explain } from "@/lib/client/api";
 import { MAX_SECONDS, canRecord, recordingType } from "@/lib/client/audio";
 import type { Contribution } from "@/lib/client/useContribution";
+import { Card } from "./parts";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const never = () => () => {};
@@ -89,13 +90,13 @@ export function VoiceMessage({ c }: { c: Contribution }) {
 
   const idle = !recording && progress === null;
   return (
-    <section className="mt-14 border-t border-sky pt-10">
+    <Card tone={1} done={!!c.voice}><section>
       <h2 className="font-display text-[1.65rem] font-semibold leading-tight">{L("Or say it out loud", "Ou dis-le de vive voix")}</h2>
       <p className="mt-2 max-w-xl">{L("Up to three minutes, if you like. A story, a song, a hello. I’ll hear it on the day the book opens.", "Trois minutes au maximum, si tu en as envie. Une histoire, une chanson, un bonjour. Je l’écouterai le jour où le livre s’ouvrira.")}</p>
 
       <div className="mt-6 space-y-4">
         {recording ? (
-          <div className="flex flex-wrap items-center gap-5 border border-sky bg-white/50 p-4">
+          <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-sky bg-mist p-4">
             <span className="size-3 animate-pulse rounded-full bg-raspberry motion-reduce:animate-none" aria-hidden />
             <span className="font-display text-3xl font-semibold tabular-nums" role="timer">{clock(seconds)} <span className="font-sans text-base font-normal text-slate">/ {clock(MAX_SECONDS)}</span></span>
             <button className="btn btn-main ml-auto" onClick={() => recorder.current?.stop()}>{L("Stop", "Arrêter")}</button>
@@ -121,6 +122,6 @@ export function VoiceMessage({ c }: { c: Contribution }) {
         )) : null}
         {idle && c.voice && !confirming ? <p className="text-[0.9375rem] text-slate">{L("Saved. A new recording takes its place.", "Enregistré. Un nouvel enregistrement le remplacera.")}</p> : null}
       </div>
-    </section>
+    </section></Card>
   );
 }

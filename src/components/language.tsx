@@ -22,10 +22,13 @@ export function suggestLanguage(lang: Lang) {
   if (!localStorage.getItem(KEY)) setLanguage(lang);
 }
 
+/** French punctuation never starts a line on its own. */
+const tidy = (s: string) => s.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+
 export function useLanguage() {
   const lang = useSyncExternalStore<Lang>(subscribe, read, () => "en");
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  const L = useCallback((en: string, fr: string) => (lang === "fr" ? fr : en), [lang]);
+  const L = useCallback((en: string, fr: string) => (lang === "fr" ? tidy(fr) : en), [lang]);
   return { lang, L };
 }
 

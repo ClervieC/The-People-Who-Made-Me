@@ -181,14 +181,16 @@ try {
   section("Coming back on another device, and editing");
   const phone = await visitor(390, 844);
   await enter(phone, aliceLink, "alice@example.com");
-  await button(phone, /^2\. /).click();
+  check("finished: coming back opens the summary", await phone.getByText("the night train").isVisible());
+  await button(phone, "It’s in the post!").or(button(phone, "Not sent after all")).waitFor();
+  await button(phone, "Edit my page").click(); await button(phone, /^2\. /).click();
   check("saved words come back", (await phone.getByLabel(/favourite memory/).inputValue()).includes("missed stop 🚂"));
   await shot(phone, "memories-mobile");
   await button(phone, /^3\. /).click(); await phone.getByLabel(/tell me one thing/).fill(`${MARK} Second version`); await saved(phone);
-  await button(phone, /^4\. /).click(); await phone.waitForFunction(() => document.querySelectorAll("li[data-photo] img").length === 2); await shot(phone, "photos-mobile");
-  await button(phone, /^5\. /).click(); await phone.getByText("1 Example Street").waitFor(); await shot(phone, "letter-mobile");
+  await button(phone, /^5\. /).click(); await phone.waitForFunction(() => document.querySelectorAll("li[data-photo] img").length === 2); await shot(phone, "photos-mobile");
+  await button(phone, /^6\. /).click(); await phone.getByText("1 Example Street").waitFor(); await shot(phone, "letter-mobile");
   check("no sideways scrolling on a phone", await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await button(alice, "Go back to my page").click(); await button(alice, /^3\. /).click(); await alice.getByLabel(/tell me one thing/).fill("stale tab");
+  await button(alice, "Edit my page").click(); await button(alice, /^3\. /).click(); await alice.getByLabel(/tell me one thing/).fill("stale tab");
   await alice.getByText("changed in another tab").waitFor();
   check("an outdated tab can't overwrite newer words", true);
 
@@ -245,7 +247,7 @@ try {
   await keeper.goto(`${URL_}/keeper`); await keeper.locator('input[type="file"]').setInputFiles(recovery);
   await keeper.getByRole("listitem").filter({ hasText: "alice@example.com" }).getByRole("button").click();
   const reissued = await keeper.getByLabel("New link").inputValue(); await shot(keeper, "keeper-tools");
-  const back = await visitor(); await enter(back, reissued, "alice@example.com"); await button(back, /^3\. /).click();
+  const back = await visitor(); await enter(back, reissued, "alice@example.com"); await button(back, "Edit my page").click(); await button(back, /^3\. /).click();
   check("the new link opens the same words", (await back.getByLabel(/tell me one thing/).inputValue()).includes("Second version"));
   check("the lost link is dead", (await call(phone, "participant/contribution")).status === 401);
 
