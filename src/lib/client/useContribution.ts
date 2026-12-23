@@ -16,7 +16,7 @@ export type Voice = { id: string; url: string | null; failed?: boolean };
 export type SaveState = "idle" | "waiting" | "saving" | "saved" | "error";
 
 type Loaded = {
-  participant: { id: string; first_name: string; last_name: string; email: string };
+  participant: { id: string; first_name: string; last_name: string; email: string | null };
   ownerName: string; deadline: string; revealAt: string; timezone: string; locked: boolean; publicKey: string;
   contribution: { ciphertext: string; wrapped_key: string; version: number; submitted_at: string | null } | null;
   photos: string[]; thumbs: Record<string, string>; letter: Letter; voice: { id: string; url: string } | null;
@@ -87,7 +87,7 @@ export function useContribution() {
       const id = data.participant.id;
       const fullName = `${data.participant.first_name} ${data.participant.last_name}`.trim();
       let raw: Bytes;
-      let doc = emptyAnswers(fullName, data.participant.email);
+      let doc = emptyAnswers(fullName, data.participant.email ?? "");
       let newKeys: Engine["newKeys"];
       if (data.contribution) {
         raw = await unwrapContentKey(wrapKey, data.contribution.wrapped_key, id);

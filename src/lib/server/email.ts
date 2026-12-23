@@ -33,16 +33,27 @@ function render(template: string, person: Person, settings: Settings, link: stri
   });
 }
 
+/** `byMessage`: the link went out by WhatsApp or SMS, so there is no email to reply to. */
+type Invitation = { id: string; on: Date; byMessage: boolean };
+type State = "empty" | "started" | "finished";
+const threadOf = (i: Invitation): Thread => (i.byMessage ? {} : { inReplyTo: messageId(i.id) });
+const replySubject = (person: Person, s: Settings, i: Invitation) =>
+  `${i.byMessage ? "" : "Re: "}${render(person.language === "fr" ? s.email_subject_fr : s.email_subject_en, person, s, null, false)}`;
+const SUMMER = {
+  fr: "L’été est un bon moment pour ressortir les vieux albums : si tu tombes sur une photo de nous, elle a sa place dans le livre.",
+  en: "Summer is a good time to dig out the old albums: if you come across a photograph of us, it belongs in the book.",
+};
+
 const messageId = (invitationId: string) => `<invitation-${invitationId}@the-people-who-made-me>`;
 
-export async function sendInvitation(person: Person, settings: Settings, invitationId: string, link: string, as: "invitation" | "reminder") {
+export async function sendInvitation(person: Person, settings: Settings, invitationId: string, link: string, as: "invitation" | "reminder" | "summer") {
   const fr = person.language === "fr";
   const subject = render(fr ? settings.email_subject_fr : settings.email_subject_en, person, settings, null, false);
   const invitation = fr ? settings.email_body_fr : settings.email_body_en;
   const nudge = fr
     ? `Bonjour {{first_name}},
 
-Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques lignes ou deux photos suffisent, et elles me feraient très plaisir.
+Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques lignes ou deux photos suffisent, et elles me feraient très plaisir.${as === "summer" ? `\n\n${SUMMER.fr}` : ""}
 
 Ta page personnelle est ici :
 {{link}}
@@ -52,7 +63,7 @@ Ce lien remplace le précédent. Quand tout est prêt, clique sur « J’ai fini
 {{my_name}}`
     : `Hi {{first_name}},
 
-A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few lines or a couple of photographs are plenty, and they’d mean a lot to me.
+A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few lines or a couple of photographs are plenty, and they’d mean a lot to me.${as === "summer" ? `\n\n${SUMMER.en}` : ""}
 
 Your personal page is here:
 {{link}}
@@ -67,28 +78,37 @@ This link replaces the earlier one. When you’re happy with it, press “I’ve
  * Carries no link: once someone has started, nobody can recreate their key.
  * Sent as a reply to the invitation, so the original link sits just above it.
  */
-export async function sendReminder(person: Person, settings: Settings, invitation: { id: string; on: Date }, finished: boolean) {
+export async function sendReminder(person: Person, settings: Settings, invitation: Invitation, state: State, summer = false) {
   const fr = person.language === "fr";
   const day = formatDay(invitation.on, settings.timezone, person.language);
-  const subject = `Re: ${render(fr ? settings.email_subject_fr : settings.email_subject_en, person, settings, null, false)}`;
+  const subject = replySubject(person, settings, invitation);
   const opening = fr
-    ? finished
+    ? state === "finished"
       ? "Merci encore d’avoir rempli ta page ! Tu n’as rien à faire. Si un autre souvenir te revient, tu peux encore tout modifier jusqu’à la fin du {{deadline}}."
-      : "Un petit rappel : ta page est commencée, mais pas encore terminée. Tu as jusqu’à la fin du {{deadline}} pour la compléter. Quand tout est prêt, clique sur « J’ai fini » à la dernière étape."
-    : finished
+      : state === "empty"
+        ? "Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques lignes ou deux photos suffisent, et elles me feraient très plaisir."
+        : "Un petit rappel : ta page est commencée, mais pas encore terminée. Tu as jusqu’à la fin du {{deadline}} pour la compléter. Quand tout est prêt, clique sur « J’ai fini » à la dernière étape."
+    : state === "finished"
       ? "Thank you again for filling in your page! There’s nothing you need to do. If another memory comes back to you, you can still change anything until the end of {{deadline}}."
-      : "A little reminder: you’ve started your page, but it isn’t finished yet. You have until the end of {{deadline}} to complete it. When you’re happy with it, press “I’ve finished” on the last step.";
-  const how = fr
-    ? `Pour y revenir, va sur ${appUrl()} et entre ton e-mail, si tu utilises le même appareil. Sinon, ouvre le lien personnel reçu le ${day}. Je ne peux pas te renvoyer ce lien, car il protège ce que tu as écrit. Si tu ne le retrouves pas, réponds à cet e-mail.`
-    : `To come back, go to ${appUrl()} and enter your email, if you’re on the same device. Otherwise, open the personal link you received on ${day}. I can’t send that link again, because it protects what you’ve written. If you can’t find it, reply to this email.`;
-  await send(person, subject, `${fr ? "Bonjour" : "Hi"} {{first_name}},\n\n${opening}\n\n${how}\n\n{{my_name}}`, settings, null, { inReplyTo: messageId(invitation.id) });
+      : state === "empty"
+        ? "A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few lines or a couple of photographs are plenty, and they’d mean a lot to me."
+        : "A little reminder: you’ve started your page, but it isn’t finished yet. You have until the end of {{deadline}} to complete it. When you’re happy with it, press “I’ve finished” on the last step.";
+  const received = !invitation.byMessage ? "" : fr ? " par message" : " by message";
+  const how = state === "empty"
+    ? fr
+      ? `Pour l’ouvrir, utilise le lien personnel que je t’ai envoyé${received} le ${day}. Si tu ne le retrouves pas, réponds à cet e-mail et je t’en enverrai un autre.`
+      : `To open it, use the personal link I sent you${received} on ${day}. If you can’t find it, reply to this email and I’ll send you another.`
+    : fr
+    ? `Pour y revenir, va sur ${appUrl()} et entre ton e-mail, si tu utilises le même appareil. Sinon, ouvre le lien personnel reçu${received} le ${day}. Je ne peux pas te renvoyer ce lien, car il protège ce que tu as écrit. Si tu ne le retrouves pas, réponds à cet e-mail.`
+    : `To come back, go to ${appUrl()} and enter your email, if you’re on the same device. Otherwise, open the personal link you received${received} on ${day}. I can’t send that link again, because it protects what you’ve written. If you can’t find it, reply to this email.`;
+  await send(person, subject, `${fr ? "Bonjour" : "Hi"} {{first_name}},\n\n${opening}${summer ? `\n\n${SUMMER[person.language]}` : ""}\n\n${how}\n\n{{my_name}}`, settings, null, threadOf(invitation));
 }
 
 /** Weeks before the deadline, because the post is slow. The address stays on the site, not in the email. */
-export async function sendLetterReminder(person: Person, settings: Settings, invitation: { id: string; on: Date }) {
+export async function sendLetterReminder(person: Person, settings: Settings, invitation: Invitation) {
   const fr = person.language === "fr";
   const day = formatDay(invitation.on, settings.timezone, person.language);
-  const subject = `Re: ${render(fr ? settings.email_subject_fr : settings.email_subject_en, person, settings, null, false)}`;
+  const subject = replySubject(person, settings, invitation);
   const body = fr
     ? `Bonjour {{first_name}},
 
@@ -108,7 +128,7 @@ The address is on your page, on the “Letter” step. To come back, go to ${app
 If your letter is already on its way, thank you! Just choose “I have sent it” on your page. And if you’ve changed your mind, that’s fine: you can write online instead.
 
 {{my_name}}`;
-  await send(person, subject, body, settings, null, { inReplyTo: messageId(invitation.id) });
+  await send(person, subject, body, settings, null, threadOf(invitation));
 }
 
 export const sendThanks = (person: Person, settings: Settings, subject: string, message: string, photo?: Buffer) =>

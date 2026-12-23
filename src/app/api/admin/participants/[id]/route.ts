@@ -18,13 +18,17 @@ export const PATCH = route(async (req, c: Ctx) => {
   return db().begin(async (tx) => {
     const [before] = await tx`select email from public.participants where id = ${id} for update`;
     if (!before) throw new ApiError(404, "NOT_FOUND", "This participant no longer exists.");
+    if (!p.email && before.email) {
+      const [begun] = await tx`select 1 from public.contributions where participant_id = ${id}`;
+      if (begun) throw new ApiError(400, "INVALID", "They need their email to come back to their page, so it can be changed but not removed.");
+    }
     const [clash] = await tx`select 1 from public.participants where email = ${p.email} and id <> ${id}`;
     if (clash) throw new ApiError(409, "DUPLICATE", "Someone with this email is already in the book.");
     await tx`update public.participants set ${tx(p, "first_name", "last_name", "email", "language")} where id = ${id}`;
     if (before.email === p.email) return { linkRevoked: false };
-    // A corrected address means the earlier email went to the wrong place.
+    // A corrected address means the earlier email went to the wrong place. A link sent by message didn't.
     const revoked = await tx`
-      update public.invitations set revoked_at = now() where participant_id = ${id} and revoked_at is null
+      update public.invitations set revoked_at = now() where participant_id = ${id} and revoked_at is null and not by_message
         and not exists (select 1 from public.contributions where participant_id = ${id}) returning id`;
     return { linkRevoked: revoked.length > 0 };
   });

@@ -7,7 +7,7 @@ import { formatDay, formatMoment, fromLocalInput, toLocalInput } from "@/lib/dat
 type Values = { owner_name: string; timezone: string; deadline_at: string; reveal_at: string; email_subject_en: string; email_body_en: string; email_subject_fr: string; email_body_fr: string };
 type Vault = { unlockAt: string; createdAt: string; fingerprint: string; released: boolean } | null;
 
-type Reminder = { day: string; audience: "everyone" | "unfinished" | "letters"; sent: number };
+type Reminder = { day: string; audience: "everyone" | "unfinished" | "letters" | "summer"; sent: number };
 
 export function SettingsForm() {
   const [v, setV] = useState<Values | null>(null);

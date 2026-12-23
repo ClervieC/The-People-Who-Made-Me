@@ -24,6 +24,7 @@ export function Dashboard() {
   const [message, setMessage] = useState<{ tone: "good" | "error" | "info"; text: string } | null>(null);
   const [editing, setEditing] = useState<Person | "new" | null>(null);
   const [deleting, setDeleting] = useState<Person | null>(null);
+  const [sharing, setSharing] = useState<Person | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
 
@@ -41,8 +42,10 @@ export function Dashboard() {
   if (!data) return <div className="min-h-[60vh]" role="status">{message ? <Notice tone="error">{message.text}</Notice> : "Loading…"}</div>;
   const day = (d: string) => formatDay(d, data.timezone);
   const count = (f: (p: Person) => boolean) => data.people.filter(f).length;
-  const waiting = data.people.filter((p) => !p.invited);
-  const canSend = data.vaultReady && data.emailReady && !data.deadlinePassed;
+  const waiting = data.people.filter((p) => !p.invited && p.email);
+  const canShare = data.vaultReady && !data.deadlinePassed;
+  const canSend = canShare && data.emailReady;
+  const open = (panel: { edit?: Person | "new"; share?: Person; remove?: Person }) => { setEditing(panel.edit ?? null); setSharing(panel.share ?? null); setDeleting(panel.remove ?? null); };
 
   const stats: [string, number][] = [
     ["Invited", count((p) => p.invited)], ["Started", count((p) => p.started)], ["Completed", count((p) => p.completed)],
@@ -103,7 +106,7 @@ export function Dashboard() {
       <section>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-3xl">People</h2>
-          <button className="btn btn-quiet" onClick={() => { setDeleting(null); setEditing("new"); }}>Add someone</button>
+          <button className="btn btn-quiet" onClick={() => open({ edit: "new" })}>Add someone</button>
           <label className="btn btn-quiet has-focus-visible:outline-3 has-focus-visible:outline-raspberry">Import CSV<input type="file" accept=".csv,text/csv" className="sr-only" disabled={busy} onChange={(e) => { void importCsv(e.target.files?.[0]); e.target.value = ""; }} /></label>
           {waiting.length && canSend ? (confirmAll
             ? <span className="flex flex-wrap items-center gap-3">Email {waiting.length} {waiting.length === 1 ? "person" : "people"}? <button className="btn btn-main" disabled={busy} onClick={inviteAll}>Yes, send</button><button className="link min-h-11" onClick={() => setConfirmAll(false)}>Cancel</button></span>
@@ -111,6 +114,7 @@ export function Dashboard() {
         </div>
         {editing ? <PersonForm key={editing === "new" ? "new" : editing.id} person={editing === "new" ? null : editing} onClose={() => setEditing(null)} run={run} /> : null}
 
+        {sharing ? <SharePerson key={sharing.id} person={sharing} onClose={() => setSharing(null)} onReady={load} /> : null}
         {deleting ? <DeletePerson key={deleting.id} person={deleting} revealed={data.revealed} onClose={() => setDeleting(null)} run={run} /> : null}
 
         {data.people.length ? (
@@ -119,21 +123,22 @@ export function Dashboard() {
             <tbody className="divide-y divide-sky/70 max-md:block">
               {data.people.map((p) => (
                 <tr key={p.id} className="align-top max-md:block max-md:p-4 md:[&>td]:px-4 md:[&>td]:py-3">
-                  <td className="max-w-72 max-md:block"><span className="font-medium">{p.first_name} {p.last_name}</span><span className="block break-all text-[0.9375rem] text-slate">{p.email}</span></td>
+                  <td className="max-w-72 max-md:block"><span className="font-medium">{p.first_name} {p.last_name}</span><span className="block break-all text-[0.9375rem] text-slate">{p.email ?? "They’ll add their email"}</span></td>
                   <td className="max-md:block"><Mobile>Invitation: </Mobile>{!p.invited ? "Not sent" : p.opened_at ? "Opened" : "Sent"}{p.sent_at ? <span className="text-[0.9375rem] text-slate md:block"> {day(p.sent_at)}</span> : null}</td>
                   <td className="max-md:block"><Mobile>Contribution: </Mobile>{progressOf(p)}</td>
                   <td className="max-md:block"><Mobile>Letter: </Mobile>{letterOf(p)}</td>
                   <td className="max-md:block"><div className="flex flex-wrap gap-x-4 text-[0.9375rem]">
-                    {canSend ? <button className="link min-h-11 md:min-h-0" disabled={busy} onClick={() => invite(p)}>{!p.invited ? "Invite" : p.has_content ? "Remind" : "Resend"}</button> : null}
-                    <button className="link min-h-11 md:min-h-0" onClick={() => { setDeleting(null); setEditing(p); }}>Edit</button>
+                    {canSend && p.email ? <button className="link min-h-11 md:min-h-0" disabled={busy} onClick={() => invite(p)}>{!p.invited ? "Invite" : p.has_content ? "Remind" : "Resend"}</button> : null}
+                    {canShare && !p.has_content ? <button className="link min-h-11 md:min-h-0" disabled={busy} aria-label={`WhatsApp or SMS for ${p.first_name} ${p.last_name}`.trim()} onClick={() => open({ share: p })}>WhatsApp / SMS</button> : null}
+                    <button className="link min-h-11 md:min-h-0" onClick={() => open({ edit: p })}>Edit</button>
                     {p.letter_choice === "yes" || p.delivered_at ? <button className="link min-h-11 md:min-h-0" disabled={busy} onClick={() => run(async () => { await api("admin/delivered", "POST", { id: p.id, delivered: !p.delivered_at }); return p.delivered_at ? "Marked as not delivered." : `${p.first_name}’s letter has arrived. No peeking!`; })}>{p.delivered_at ? "Undo delivered" : "Letter arrived"}</button> : null}
-                    <button className="link min-h-11 md:min-h-0" disabled={busy} aria-label={`Delete ${p.first_name} ${p.last_name}`.trim()} onClick={() => { setEditing(null); setDeleting(p); }}>Delete</button>
+                    <button className="link min-h-11 md:min-h-0" disabled={busy} aria-label={`Delete ${p.first_name} ${p.last_name}`.trim()} onClick={() => open({ remove: p })}>Delete</button>
                   </div></td>
                 </tr>
               ))}
             </tbody>
           </table>
-        ) : <p className="sheet mt-5 p-8">Nobody here yet. Add people one by one, or import a CSV with the columns <code>first_name, last_name, email, language</code>.</p>}
+        ) : <p className="sheet mt-5 p-8">Nobody here yet. Add people one by one, or import a CSV with the columns <code>first_name, last_name, email, language</code>. Leave the email empty for people you’ll invite by WhatsApp or SMS.</p>}
       </section>
     </div>
   );
@@ -163,12 +168,54 @@ function PersonForm({ person, onClose, run }: { person: Person | null; onClose: 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label>First name<input ref={first} className="field mt-1" required maxLength={100} value={v.first_name} onChange={set("first_name")} /></label>
         <label>Last name<input className="field mt-1" maxLength={100} value={v.last_name} onChange={set("last_name")} /></label>
-        <label>Email<input className="field mt-1" type="email" required value={v.email} onChange={set("email")} /></label>
+        <label>Email <span className="text-slate">(optional for WhatsApp or SMS)</span><input className="field mt-1" type="email" value={v.email ?? ""} onChange={set("email")} /></label>
         <label>Invitation language<select className="field mt-1" value={v.language} onChange={set("language")}><option value="en">English</option><option value="fr">French</option></select></label>
       </div>
       {error ? <div className="mt-4"><Notice tone="error">{error}</Notice></div> : null}
       <div className="mt-5 flex flex-wrap items-center gap-3"><button className="btn btn-main">Save</button><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button></div>
     </form>
+  );
+}
+
+/** Two steps: phones only open another app from a direct tap, not after waiting for the server. */
+function SharePerson({ person, onClose, onReady }: { person: Person; onClose: () => void; onReady: () => Promise<void> }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, [text]);
+  const name = person.first_name;
+
+  async function prepare() {
+    setBusy(true);
+    setError("");
+    try {
+      setText((await api<{ text: string }>("admin/invite", "POST", { id: person.id, byMessage: true })).text);
+      await onReady();
+    } catch (e) { setError(messageOf(e)); }
+    setBusy(false);
+  }
+  const copy = () => navigator.clipboard.writeText(text).then(() => { setCopied(true); setError(""); }, () => setError("Your browser refused to copy. Try the WhatsApp or SMS button."));
+  return (
+    <section className="sheet mt-5 border-t-8 border-azure p-5 sm:p-7">
+      <h3 ref={heading} tabIndex={-1} className="text-2xl outline-none">{text ? `${name}’s message is ready` : `Invite ${name} by WhatsApp or SMS`}</h3>
+      {text ? <>
+        <p className="mt-3 max-w-2xl">Choose where to send it, then pick {name} in your contacts. You can change the words before sending, but keep the link whole.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a className="btn btn-main" href={`whatsapp://send?text=${encodeURIComponent(text)}`}>Open WhatsApp</a>
+          <a className="btn btn-quiet" href={`sms:?&body=${encodeURIComponent(text)}`}>Open SMS</a>
+          <button className="btn btn-quiet" onClick={copy}>{copied ? "Copied" : "Copy the message"}</button>
+        </div>
+        <p className="mt-4 max-w-2xl text-[0.9375rem] text-slate">If WhatsApp doesn’t open, it isn’t installed on this device: copy the message instead. The link isn’t kept here, so send it before closing.</p>
+      </> : <>
+        <p className="mt-3 max-w-2xl">This writes a message in {person.language === "fr" ? "French" : "English"} with {name}’s personal link, ready to send from your phone. {person.invited ? <strong>The link they already have will stop working.</strong> : null}</p>
+        <p className="mt-2 max-w-2xl">When {name} opens it, they’ll enter their email and it will be saved here{person.email ? <>, in place of <span className="break-all">{person.email}</span></> : null}.</p>
+        <p className="mt-2 max-w-2xl text-[0.9375rem] text-slate">The link will stay in your conversation. Don’t open it, or you could see their page.</p>
+      </>}
+      {error ? <div className="mt-4"><Notice tone="error">{error}</Notice></div> : null}
+      <div className="mt-5 flex flex-wrap gap-3">{text ? null : <button className="btn btn-main" disabled={busy} onClick={prepare}>Prepare the message</button>}<button className="btn btn-quiet" onClick={onClose}>{text ? "Done" : "Cancel"}</button></div>
+    </section>
   );
 }
 

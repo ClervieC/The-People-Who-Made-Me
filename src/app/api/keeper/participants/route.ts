@@ -6,7 +6,7 @@ import { requireKeeper } from "@/lib/server/session";
 export const GET = route(async () => {
   await requireKeeper();
   return { people: await db()`
-    select p.id, p.first_name, p.last_name, p.email, c.sealed_key
+    select p.id, p.first_name, p.last_name, coalesce(p.email, '') as email, c.sealed_key
     from public.participants p join public.contributions c on c.participant_id = p.id
     order by lower(p.first_name)` };
 });

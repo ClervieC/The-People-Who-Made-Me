@@ -24,7 +24,7 @@ The deadline and reveal date are also enforced by database triggers using the da
 ### What this does not protect against
 
 - **Changing the code.** Whoever runs the server could deploy a modified version that spies on *future* visits. It still couldn't open what is already stored.
-- **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by someone else avoids this: leave the Gmail variables empty and set the Resend ones.
+- **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. Links sent by WhatsApp or SMS stay in those conversations. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by someone else avoids this: leave the Gmail variables empty and set the Resend ones.
 - **Using a shared computer.** If someone leaves "on this device" ticked, anyone who types their email there can open their page.
 - **Holding the recovery file.** Whoever has it, plus the database, can read everything. If the owner holds it, the secret rests on not using it.
 - **Opening an envelope.** Paper letters rely on the "Please do not open" note.
@@ -46,7 +46,7 @@ The site runs at https://the-people-who-made-me.vercel.app, on Vercel and Supaba
 
 `.env.vercel` holds the project's secrets. Git ignores it. Keep it private and don't lose it.
 
-CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`en` or `fr`). French headers and semicolons work too.
+CSV columns: `first_name`, and optionally `last_name`, `email` and `language` (`en` or `fr`). French headers and semicolons work too.
 
 ## Day to day
 
@@ -54,6 +54,7 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 |---|---|
 | Someone lost their link, nothing written yet | **Resend** in the dashboard. The old link stops working. |
 | Someone lost their link after starting | Open `/keeper` with the recovery file, create a new link and send it to that person without opening it. |
+| You don't have their email, or they rarely read it | **WhatsApp / SMS** in the dashboard, before they start writing. It prepares a message with a new link; any earlier link stops working. They enter their email when they open it, and it appears in the dashboard. |
 | Nudge someone who has started | **Remind**. The email replies to their original invitation and contains no link. |
 | Someone comes back later | On the same device, they enter their email on the home page. On another device, they open their personal link. Safari can forget the device after about a week without a visit. |
 | Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until you set the new one at `/keeper`. |
@@ -67,11 +68,12 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 
 Sent in the morning (Paris time) from your Gmail, once per person:
 
+- **15 June 2027**: those who haven't pressed "I've finished", with a word about looking through old photographs over the summer.
 - **25 October 2027**: people who chose a paper letter and haven't marked it as sent. The email points to their page for the address.
 - **1 November 2027**: everyone invited. People who have finished get a thank-you instead.
 - **15 and 29 November 2027**: only those who haven't pressed "I've finished".
 
-In November, people who haven't written anything get a new link. Anyone invited less than two days before is skipped. Settings shows how many went out. The dates live in the `reminders` table.
+People who haven't written anything get a new link in the June and November emails, unless you invited them by WhatsApp or SMS: their first link keeps working. Anyone invited less than two days before is skipped. Settings shows how many went out. The dates live in the `reminders` table.
 
 After the reveal, **The Memories**, **Export & print** and **Thank you** appear in the menu. Exports: ZIP archive, CSV, JSON, original photographs, voice messages and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them. **Thank you** emails everyone who took part, with your own words and an optional photograph. Send yourself a test first.
 

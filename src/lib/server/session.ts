@@ -40,7 +40,7 @@ async function readSession<T>(name: "participant" | "keeper"): Promise<T | null>
   return verify<T>(name, (await cookies()).get(`tpwmm_${name}`)?.value);
 }
 
-export type Participant = { id: string; first_name: string; last_name: string; email: string; language: "en" | "fr" };
+export type Participant = { id: string; first_name: string; last_name: string; email: string | null; language: "en" | "fr" };
 
 /** The participant is always taken from the session, never from the request. */
 export async function requireParticipant(): Promise<Participant> {

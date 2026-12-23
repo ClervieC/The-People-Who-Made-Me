@@ -4,7 +4,7 @@ import { sendLetterReminder, sendReminder } from "./email";
 import { inviteFresh } from "./invitations";
 import type { Participant } from "./session";
 
-type Due = Participant & { invitation_id: string; invited_on: Date; has_content: boolean; finished: boolean };
+type Due = Participant & { email: string; invitation_id: string; invited_on: Date; by_message: boolean; has_content: boolean; finished: boolean };
 
 /**
  * Sends today's reminder, if there is one. Runs daily and picks up anyone a
@@ -22,7 +22,7 @@ export async function sendDueReminders() {
 
   const people = await db()<Due[]>`
     select p.id, p.first_name, p.last_name, p.email, p.language,
-      i.id as invitation_id, i.created_at as invited_on,
+      i.id as invitation_id, i.created_at as invited_on, i.by_message,
       c.participant_id is not null as has_content, c.submitted_at is not null as finished
     from public.participants p
     join lateral (select * from public.invitations where participant_id = p.id and revoked_at is null
@@ -33,12 +33,14 @@ export async function sendDueReminders() {
         when 'everyone' then true
         when 'letters' then l.choice = 'yes' and l.status is distinct from 'sent' and l.delivered_at is null
         else c.submitted_at is null end
+      and p.email is not null
       -- Someone invited in the last few days doesn't need a nudge yet.
       and (select min(created_at) from public.invitations where participant_id = p.id)
         < (${reminder.day}::date - 2)::timestamp at time zone ${settings.timezone}
       and not exists (select 1 from public.reminder_deliveries d where d.participant_id = p.id and d.send_on = ${reminder.day}::date)
     order by p.created_at`;
 
+  const summer = reminder.audience === "summer";
   let sent = 0, failed = 0;
   for (const person of people) {
     // Claimed before sending: a crash or a second run can skip someone, but never email them twice.
@@ -46,11 +48,12 @@ export async function sendDueReminders() {
       values (${reminder.day}::date, ${person.id}) on conflict do nothing returning 1`;
     if (!claimed.length) continue;
     try {
-      const invitation = { id: person.invitation_id, on: person.invited_on };
+      const invitation = { id: person.invitation_id, on: person.invited_on, byMessage: person.by_message };
       if (reminder.audience === "letters") await sendLetterReminder(person, settings, invitation);
-      // Nothing written yet: a fresh link can go straight into the email.
-      else if (person.has_content) await sendReminder(person, settings, invitation, person.finished);
-      else await inviteFresh(person, settings, "reminder");
+      // Nothing written yet: a fresh link can go straight into the email. It would switch off
+      // one sent by WhatsApp, perhaps to someone who rarely reads email, so that one is kept.
+      else if (person.has_content || person.by_message) await sendReminder(person, settings, invitation, person.finished ? "finished" : person.has_content ? "started" : "empty", summer);
+      else await inviteFresh(person, settings, summer ? "summer" : "reminder");
       sent++;
     } catch (e) {
       failed++;

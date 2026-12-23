@@ -12,7 +12,7 @@ import { deriveLink } from "@/lib/crypto";
 import { formatDay } from "@/lib/dates";
 
 type Invitation = {
-  firstName: string; emailHint: string; language: "en" | "fr"; started: boolean;
+  firstName: string; emailHint: string | null; asksEmail: boolean; language: "en" | "fr"; started: boolean;
   ownerName: string; deadline: string; timezone: string; locked: boolean;
 };
 
@@ -77,7 +77,7 @@ export function Welcome() {
           <div className="sheet mx-auto max-w-xl p-6 sm:p-10">
             <h1 className="text-4xl">{L("We need your personal link", "Il nous faut ton lien personnel")}</h1>
             <div className="mt-5"><Notice tone="error">{missing
-              ? L("Open the link in your invitation email. If you copied it, make sure you copied all of it.", "Ouvre le lien de ton e-mail d’invitation. Si tu l’as copié, vérifie qu’il est complet.")
+              ? L("Open the link in your invitation. If you copied it, make sure you copied all of it.", "Ouvre le lien de ton invitation. Si tu l’as copié, vérifie qu’il est complet.")
               : explain(error, L)}</Notice></div>
             <div className="mt-8 border-t border-sky pt-6"><ReturnForm /></div>
           </div>
@@ -109,8 +109,10 @@ export function Welcome() {
               <div className="space-y-6 border-sky md:border-l md:pl-10">
                 <div className="flex items-start justify-between"><Postmark className="w-36" /><Stamp className="w-16" /></div>
                 <form onSubmit={enter} className="space-y-3">
-                  <label htmlFor="email" className="block font-medium">{L("Confirm your email to open your page", "Confirme ton e-mail pour ouvrir ta page")}</label>
-                  <p id="email-hint" className="text-[0.9375rem] text-slate">{L("The one that starts with", "Celui qui commence par")} {invitation.emailHint}</p>
+                  <label htmlFor="email" className="block font-medium">{invitation.asksEmail ? L("Your email address", "Ton adresse e-mail") : L("Confirm your email to open your page", "Confirme ton e-mail pour ouvrir ta page")}</label>
+                  <p id="email-hint" className="text-[0.9375rem] text-slate">{invitation.asksEmail
+                    ? L(`You’ll use it to come back to your page. ${invitation.ownerName} will see it too, to send you a reminder before the deadline.`, `Elle te servira à revenir sur ta page. ${invitation.ownerName} la verra aussi, pour t’envoyer un rappel avant la date limite.`)
+                    : <>{L("The one that starts with", "Celui qui commence par")} {invitation.emailHint}</>}</p>
                   <input id="email" className="field" type="email" autoComplete="email" required value={email} aria-describedby="email-hint" onChange={(e) => setEmail(e.target.value)} />
                   <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]"><input type="checkbox" className="size-5 shrink-0 accent-raspberry" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{L("Next time, let me in with just my email on this device", "La prochaine fois, mon e-mail suffira sur cet appareil")}</label>
                   {formError ? <Notice tone="error">{explain(formError, L)}</Notice> : null}
@@ -118,7 +120,7 @@ export function Welcome() {
                 </form>
                 <ul className="space-y-3 text-[0.9375rem]">
                   <li><strong>{L("French, English or both.", "Français, anglais ou les deux.")}</strong> {L("Write in whichever feels natural.", "Écris dans la langue qui te vient.")}</li>
-                  <li><strong>{L(`Until ${lastDay}.`, `Jusqu’au ${lastDay}.`)}</strong> {L("Come back with this same link as often as you like, so keep the email.", "Reviens avec ce même lien autant que tu veux : garde bien l’e-mail.")}</li>
+                  <li><strong>{L(`Until ${lastDay}.`, `Jusqu’au ${lastDay}.`)}</strong> {L("Come back with this same link as often as you like, so keep it safe.", "Reviens avec ce même lien autant que tu veux : garde-le bien.")}</li>
                   <li><strong>{L("I can’t read it early.", "Je ne peux pas lire en avance.")}</strong> {L("Your words and photographs are locked on your device and stay sealed until the reveal.", "Tes mots et tes photos sont chiffrés sur ton appareil et restent scellés jusqu’à la découverte.")}</li>
                 </ul>
               </div>

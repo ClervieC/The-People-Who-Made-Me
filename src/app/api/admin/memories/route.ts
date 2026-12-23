@@ -10,7 +10,7 @@ export const GET = route(async () => {
   const [settings, people] = await Promise.all([
     getSettings(),
     db()`
-      select p.id, p.first_name, p.last_name, p.email, p.language,
+      select p.id, p.first_name, p.last_name, coalesce(p.email, '') as email, p.language,
         c.ciphertext, c.sealed_key, c.started_at, c.updated_at, c.submitted_at,
         l.choice as letter_choice, l.status as letter_status, l.delivered_at, l.transcript,
         coalesce((select json_agg(ph.id order by ph.uploaded_at) from public.photos ph

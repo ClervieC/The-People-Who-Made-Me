@@ -43,8 +43,8 @@ export function ReturnForm() {
         <button className="btn btn-main shrink-0" disabled={busy}>{L("Continue my page", "Reprendre ma page")}</button>
       </div>
       {unknown ? <Notice tone="error">{L(
-        "This device doesn’t have your page. Open the personal link in your invitation email. Nothing you saved is lost.",
-        "Ta page n’est pas enregistrée sur cet appareil. Ouvre le lien personnel de ton e-mail d’invitation. Rien de ce que tu as enregistré n’est perdu.")}</Notice> : null}
+        "This device doesn’t have your page. Open the personal link in your invitation. Nothing you saved is lost.",
+        "Ta page n’est pas enregistrée sur cet appareil. Ouvre le lien personnel de ton invitation. Rien de ce que tu as enregistré n’est perdu.")}</Notice> : null}
       {error ? <Notice tone="error">{explain(error, L)}</Notice> : null}
     </form>
   );

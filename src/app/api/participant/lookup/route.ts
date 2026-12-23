@@ -9,7 +9,7 @@ const mask = (email: string) => email.replace(/^(.)[^@]*/, "$1•••");
 export const POST = route(async (req) => {
   const { auth } = await body(req, z.object({ auth: b64(64) }));
   const [row] = await db()`
-    select i.id, i.revoked_at, p.first_name, p.email, p.language,
+    select i.id, i.revoked_at, i.by_message, p.first_name, p.email, p.language,
       exists (select 1 from public.contributions c where c.participant_id = p.id) as started
     from public.invitations i join public.participants p on p.id = i.participant_id
     where i.auth_hash = ${await sha256(auth)}`;
@@ -18,7 +18,9 @@ export const POST = route(async (req) => {
   await db()`update public.invitations set opened_at = coalesce(opened_at, now()) where id = ${row.id}`;
   const s = await getSettings();
   return {
-    firstName: row.first_name, emailHint: mask(row.email), language: row.language, started: row.started,
+    firstName: row.first_name, emailHint: row.email && mask(row.email),
+    /** Invited by message: the address they type is saved, until they start writing. */
+    asksEmail: row.by_message && !row.started, language: row.language, started: row.started,
     ownerName: s.owner_name, deadline: s.deadline_at, timezone: s.timezone, locked: s.deadline_passed,
   };
 });

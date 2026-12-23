@@ -32,7 +32,7 @@ const normal = (h: string) => h.trim().toLowerCase().normalize("NFD").replace(/[
 export function readPeople(text: string): { people: PersonInput[]; problems: string[] } {
   const [head = [], ...rows] = parseCsv(text);
   const columns = head.map((h) => HEADERS[normal(h)]);
-  if (!columns.includes("first_name") || !columns.includes("email")) return { people: [], problems: ["The first row needs the columns first_name and email (last_name and language are optional)."] };
+  if (!columns.includes("first_name")) return { people: [], problems: ["The first row needs the column first_name (last_name, email and language are optional)."] };
   const people: PersonInput[] = [], problems: string[] = [];
   rows.forEach((row, i) => {
     const raw: Record<string, string> = {};
