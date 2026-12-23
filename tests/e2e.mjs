@@ -137,6 +137,8 @@ try {
   await saved(alice); await shot(alice, "memories-desktop");
   await button(alice, "Next").click();
   await alice.getByLabel(/tell me one thing/).fill("First version"); await saved(alice);
+  await button(alice, "Next").click();
+  await alice.getByLabel("Whatever you feel like writing").fill(`${MARK} a poem\n\nabout trains`); await saved(alice); await shot(alice, "blank-page-desktop");
 
   section("Photographs");
   await button(alice, "Next").click();
@@ -270,7 +272,7 @@ try {
   check("the reveal job opens the vault without the dashboard", (await cron()).released === true);
   await admin.goto(`${URL_}/admin/memories`);
   await admin.getByText(`${MARK} the night train`).waitFor(); await admin.waitForFunction(() => document.querySelectorAll("article li img").length === 2);
-  check("words, captions and photographs are readable", await admin.getByText(`${MARK} caption`).isVisible() && await admin.getByText("Le grand détour").isVisible());
+  check("words, captions and photographs are readable", await admin.getByText(`${MARK} caption`).isVisible() && await admin.getByText(`${MARK} a poem`).isVisible() && await admin.getByText("Le grand détour").isVisible());
   await shot(admin, "memories-desktop-reveal");
   const pd = admin.waitForEvent("download"); await button(admin, "Download original").first().click(); const orig = await (await pd).path();
   check("originals download as images", readFileSync(orig).subarray(0, 2).toString("hex") === "ffd8" && statSync(orig).size > 50000);

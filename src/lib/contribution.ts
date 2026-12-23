@@ -13,14 +13,14 @@ export type PhotoEntry = { id: string; caption: string };
 export type Answers = {
   fullName: string; email: string; relationship: string; relationshipNote: string; whereMet: string; period: string;
   favourite: string; funny: string; reminds: string; threeWords: [string, string, string]; forgotten: string;
-  oneThing: string; advice: string; hope: string; adventure: string; anythingElse: string;
+  oneThing: string; advice: string; hope: string; adventure: string; anythingElse: string; free: string;
   photos: PhotoEntry[];
 };
 
 export const emptyAnswers = (fullName: string, email: string): Answers => ({
   fullName, email, relationship: "", relationshipNote: "", whereMet: "", period: "",
   favourite: "", funny: "", reminds: "", threeWords: ["", "", ""], forgotten: "",
-  oneThing: "", advice: "", hope: "", adventure: "", anythingElse: "", photos: [],
+  oneThing: "", advice: "", hope: "", adventure: "", anythingElse: "", free: "", photos: [],
 });
 
 export type TextKey = { [K in keyof Answers]: Answers[K] extends string ? K : never }[keyof Answers];
@@ -43,6 +43,10 @@ export const MESSAGE: Question[] = [
   { key: "hope", en: "What is something you hope I will experience or accomplish?", fr: "Qu’est-ce que tu espères que je vivrai ou accomplirai ?" },
   { key: "adventure", en: "What adventure or experience should we still do together?", fr: "Quelle aventure ou expérience devons-nous encore vivre ensemble ?", hint: ["I might hold you to it", "Je risque de te prendre au mot"] },
   { key: "anythingElse", en: "Is there anything else you would like to tell me?", fr: "Y a-t-il autre chose que tu aimerais me dire ?" },
+];
+/** The blank page: no question, just room to write. */
+export const FREE: Question[] = [
+  { key: "free", en: "Whatever you feel like writing", fr: "Tout ce que tu as envie d’écrire" },
 ];
 
 export const answerText = (a: Answers, key: Question["key"]) =>

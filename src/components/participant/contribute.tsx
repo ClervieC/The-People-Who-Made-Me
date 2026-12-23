@@ -5,7 +5,7 @@ import { LanguageSwitch, useLanguage } from "@/components/language";
 import { Notice } from "@/components/scrapbook";
 import { ApiFailure, explain } from "@/lib/client/api";
 import { type Contribution, useContribution } from "@/lib/client/useContribution";
-import { MEMORIES, MESSAGE } from "@/lib/contribution";
+import { FREE, MEMORIES, MESSAGE } from "@/lib/contribution";
 import { formatDay } from "@/lib/dates";
 import { AboutStep } from "./about-step";
 import { LetterStep } from "./letter-step";
@@ -38,6 +38,7 @@ export function Contribute() {
     { name: L("You", "Toi"), title: L("A little about you", "Un peu de toi"), intro: L("Just enough to place you in the story.", "Juste de quoi te situer dans l’histoire.") },
     { name: L("Memories", "Souvenirs"), title: L("Our memories", "Nos souvenirs"), intro: L("Answer the ones that make you smile and skip the rest.", "Réponds à celles qui te font sourire, passe les autres.") },
     { name: L("Message", "Message"), title: L("A message for me", "Un message pour moi"), intro: L("A line is lovely. Three pages are lovely too.", "Une ligne, c’est parfait. Trois pages aussi.") },
+    { name: L("Blank page", "Page libre"), title: L("A blank page", "Une page libre"), intro: L("No question this time. A story, a poem, a recipe, a terrible joke: it’s all yours.", "Pas de question cette fois. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi.") },
     { name: L("Photos", "Photos"), title: L("Photographs", "Les photos"), intro: L("Between 2 and 10. Blurry ones are very welcome.", "Entre 2 et 10. Les floues sont les bienvenues.") },
     { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: L("Would you like to send a handwritten letter as part of your contribution?", "Aimerais-tu envoyer une lettre manuscrite avec ta contribution ?") },
     { name: L("Review", "Relecture"), title: L("One last look", "Un dernier regard"), intro: L("Read it over, change what you like, then press “I’ve finished”.", "Relis, change ce que tu veux, puis clique sur « J’ai fini ».") },
@@ -62,7 +63,8 @@ export function Contribute() {
 
   const lastDay = formatDay(new Date(new Date(c.info.deadline).getTime() - 1000), c.info.timezone, lang);
   const locked = c.info.locked || (c.saveError instanceof ApiFailure && c.saveError.code === "DEADLINE_PASSED");
-  const current = locked ? 5 : step;
+  const last = steps.length - 1;
+  const current = locked ? last : step;
 
   if (finished) {
     return (
@@ -75,7 +77,7 @@ export function Contribute() {
             `Ta contribution est dans le livre, bien scellée. ${c.info.ownerName} verra que tu as participé, mais pas un mot de ce que tu as écrit.`)}</p>
           <p className="mt-4">{L(`Thought of something else? Come back whenever you like and change anything until ${lastDay}.`, `Autre chose te revient ? Reviens quand tu veux et modifie ce que tu veux jusqu’au ${lastDay}.`)}</p>
           {c.letter.choice === "yes" && c.letter.status !== "sent" ? <p className="mt-4">{L("Once your letter is in the post, come back and mark it as sent.", "Une fois ta lettre postée, reviens l’indiquer comme envoyée.")}</p> : null}
-          <button className="btn btn-quiet mt-8" onClick={() => go(5)}>{L("Go back to my page", "Revenir à ma page")}</button>
+          <button className="btn btn-quiet mt-8" onClick={() => go(last)}>{L("Go back to my page", "Revenir à ma page")}</button>
         </div>
       </Frame>
     );
@@ -85,8 +87,8 @@ export function Contribute() {
     <Frame>
       {!locked ? (
         <nav aria-label={L("Sections", "Étapes")}>
-          <p className="mb-2 font-medium sm:hidden">{L(`Step ${step + 1} of 6`, `Étape ${step + 1} sur 6`)}</p>
-          <ol className="grid grid-cols-6 gap-1">
+          <p className="mb-2 font-medium sm:hidden">{L(`Step ${step + 1} of ${steps.length}`, `Étape ${step + 1} sur ${steps.length}`)}</p>
+          <ol className="grid grid-cols-7 gap-1">
             {steps.map((s, i) => (
               <li key={s.name}>
                 <button type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined} aria-label={`${i + 1}. ${s.title}`}
@@ -106,9 +108,10 @@ export function Contribute() {
           {current === 0 ? <AboutStep c={c} /> : null}
           {current === 1 ? <QuestionList c={c} questions={MEMORIES} /> : null}
           {current === 2 ? <QuestionList c={c} questions={MESSAGE} /> : null}
-          {current === 3 ? <PhotosStep c={c} /> : null}
-          {current === 4 ? <LetterStep c={c} /> : null}
-          {current === 5 ? <ReviewStep c={c} locked={locked} go={go} onDone={() => { moved.current = true; setFinished(true); }} /> : null}
+          {current === 3 ? <QuestionList c={c} questions={FREE} /> : null}
+          {current === 4 ? <PhotosStep c={c} /> : null}
+          {current === 5 ? <LetterStep c={c} /> : null}
+          {current === last ? <ReviewStep c={c} locked={locked} go={go} onDone={() => { moved.current = true; setFinished(true); }} /> : null}
         </div>
       </article>
 
@@ -117,7 +120,7 @@ export function Contribute() {
           <div className="flex items-center justify-between gap-3">
             <button className="btn btn-quiet" onClick={() => go(step - 1)} disabled={step === 0}>{L("Back", "Retour")}</button>
             <SaveStatus c={c} lastDay={lastDay} />
-            {step < 5 ? <button className="btn btn-main" onClick={() => go(step + 1)}>{L("Next", "Suivant")}</button> : <span className="w-20" />}
+            {step < last ? <button className="btn btn-main" onClick={() => go(step + 1)}>{L("Next", "Suivant")}</button> : <span className="w-20" />}
           </div>
         </div>
       ) : null}

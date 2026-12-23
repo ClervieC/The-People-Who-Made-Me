@@ -29,7 +29,7 @@ export function QuestionList({ c, questions }: { c: Contribution; questions: Que
         return (
           <label key={key} className="block">
             {label}{hint}
-            <textarea className="ruled mt-4" value={a[key]} onInput={grow} ref={(el) => { if (el) fit(el); }}
+            <textarea className={`ruled mt-4 ${key === "free" ? "ruled-page" : ""}`} value={a[key]} onInput={grow} ref={(el) => { if (el) fit(el); }}
               onChange={(e) => { const v = e.target.value; c.update((s) => ({ ...s, [key]: v })); }} />
           </label>
         );

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Notice } from "@/components/scrapbook";
 import { type Memory, useMemories } from "@/lib/client/useMemories";
-import { MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
+import { FREE, MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
 import { usePhotos } from "./photo";
 import "./print.css";
 
@@ -50,6 +50,7 @@ function Chapter({ m, parts, size }: { m: Memory; parts: Set<Part>; size: "full"
       <section className="book-page book-opener"><h2>{m.name}</h2>{a ? <><p>{[relationshipLabel(a.relationship), a.relationshipNote].filter(Boolean).join(" · ")}</p><p>{[a.whereMet, a.period].filter(Boolean).join(" · ")}</p>{answerText(a, "threeWords") ? <p className="book-words">{answerText(a, "threeWords")}</p> : null}</> : null}</section>
       {parts.has("memories") ? text("Our memories", MEMORIES.filter((q) => q.key !== "threeWords")) : null}
       {parts.has("messages") ? text("A message", MESSAGE) : null}
+      {parts.has("messages") ? text("In their own words", FREE) : null}
       {parts.has("photographs") && a?.photos.length && !photos ? <p className="print:hidden">Loading photographs…</p> : null}
       {parts.has("photographs") ? pages.map((group, i) => <section key={i} className="book-page book-photos" data-count={group.length}>{group.map((p) => <figure key={p.id}>
         {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}

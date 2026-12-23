@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Notice } from "@/components/scrapbook";
 import { api, messageOf } from "@/lib/client/api";
 import { type Memory, forgetMemories, loadPhotos, useMemories } from "@/lib/client/useMemories";
-import { ABOUT, MEMORIES, MESSAGE, RELATIONSHIPS, answerText, relationshipLabel } from "@/lib/contribution";
+import { ABOUT, FREE, MEMORIES, MESSAGE, RELATIONSHIPS, answerText, relationshipLabel } from "@/lib/contribution";
 import { extensionOf, fileName } from "@/lib/export";
 import { saveBlob, usePhotos } from "./photo";
 
@@ -53,7 +53,7 @@ function Spread({ m }: { m: Memory }) {
       </header>
       {m.damaged ? <div className="mt-6"><Notice tone="error">This contribution couldn’t be opened. The other ones aren’t affected.</Notice></div> : null}
       {a ? <div className="mt-8 columns-1 gap-12 lg:columns-2">
-        {[...ABOUT, ...MEMORIES, ...MESSAGE].filter((q) => answerText(a, q.key)).map((q) => (
+        {[...ABOUT, ...MEMORIES, ...MESSAGE, ...FREE].filter((q) => answerText(a, q.key)).map((q) => (
           <section key={q.key} className="mb-9 break-inside-avoid-column"><h3 className="font-sans text-[0.9375rem] font-normal leading-snug text-umber">{q.en}</h3>
             <p className={`mt-2 whitespace-pre-wrap break-words ${q.key === "threeWords" || q.key === "oneThing" ? "font-serif text-3xl leading-snug" : "text-lg"}`}>{answerText(a, q.key)}</p></section>
         ))}</div> : null}

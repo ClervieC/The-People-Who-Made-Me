@@ -1,4 +1,4 @@
-import { ABOUT, MEMORIES, MESSAGE, answerText, relationshipLabel } from "./contribution";
+import { ABOUT, FREE, MEMORIES, MESSAGE, answerText, relationshipLabel } from "./contribution";
 import type { Memory } from "./client/useMemories";
 import { toCsv } from "./csv";
 
@@ -26,7 +26,7 @@ export const contributionsJson = (people: Memory[]) => JSON.stringify(people.map
 export function writtenText(m: Memory): string {
   const a = m.answers;
   const parts = [m.name.toUpperCase(), a ? [relationshipLabel(a.relationship), a.relationshipNote].filter(Boolean).join(" · ") : ""];
-  if (a) for (const q of [...ABOUT, ...MEMORIES, ...MESSAGE]) if (answerText(a, q.key)) parts.push(`${q.en}\n${answerText(a, q.key)}`);
+  if (a) for (const q of [...ABOUT, ...MEMORIES, ...MESSAGE, ...FREE]) if (answerText(a, q.key)) parts.push(`${q.en}\n${answerText(a, q.key)}`);
   const captions = a?.photos.map((p, i) => p.caption && `${i + 1}. ${p.caption}`).filter(Boolean) ?? [];
   if (captions.length) parts.push(`Photograph captions\n${captions.join("\n")}`);
   if (m.transcript) parts.push(`Handwritten letter\n${m.transcript}`);

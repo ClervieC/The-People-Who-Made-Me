@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/language";
 import { Notice } from "@/components/scrapbook";
 import { explain } from "@/lib/client/api";
 import type { Contribution } from "@/lib/client/useContribution";
-import { ABOUT, MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
+import { ABOUT, FREE, MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
 
 export function ReviewStep({ c, locked, go, onDone }: { c: Contribution; locked: boolean; go: (step: number) => void; onDone: () => void }) {
   const { lang, L } = useLanguage();
@@ -15,7 +15,7 @@ export function ReviewStep({ c, locked, go, onDone }: { c: Contribution; locked:
   const noName = !a.fullName.trim();
   const badEmail = !z.email().safeParse(a.email.trim()).success;
   const onePhoto = a.photos.length === 1;
-  const written = [...MEMORIES, ...MESSAGE].some((q) => answerText(a, q.key));
+  const written = [...MEMORIES, ...MESSAGE, ...FREE].some((q) => answerText(a, q.key));
 
   async function finish() {
     setBusy(true);
@@ -47,13 +47,14 @@ export function ReviewStep({ c, locked, go, onDone }: { c: Contribution; locked:
         <div className="mt-4">{ABOUT.some((q) => answerText(a, q.key)) ? answers(ABOUT) : null}</div></>)}
       {section(L("Our memories", "Nos souvenirs"), 1, answers(MEMORIES))}
       {section(L("A message for me", "Un message pour moi"), 2, answers(MESSAGE))}
-      {section(L("Photographs", "Les photos"), 3, a.photos.length ? (
+      {section(L("A blank page", "Une page libre"), 3, answers(FREE))}
+      {section(L("Photographs", "Les photos"), 4, a.photos.length ? (
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">{a.photos.map((p, i) => <li key={p.id} className="bg-white p-1.5 shadow">
           {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
           {c.thumbs[p.id] ? <img src={c.thumbs[p.id]} alt={p.caption || L(`Photograph ${i + 1}`, `Photo ${i + 1}`)} className="aspect-square w-full object-cover" /> : null}
           {p.caption ? <span className="block break-words pt-1 text-sm">{p.caption}</span> : null}</li>)}</ul>
       ) : <p className="text-umber">{L("No photographs yet.", "Pas encore de photos.")}</p>)}
-      {section(L("A handwritten letter", "Une lettre manuscrite"), 4, <p>{letter}</p>)}
+      {section(L("A handwritten letter", "Une lettre manuscrite"), 5, <p>{letter}</p>)}
 
       {!locked ? (
         <div className="space-y-4 border-t border-sand pt-8">

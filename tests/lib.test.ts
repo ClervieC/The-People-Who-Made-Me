@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { emptyAnswers } from "../src/lib/contribution";
 import * as c from "../src/lib/crypto";
 import { readPeople, toCsv } from "../src/lib/csv";
 import { formatDay, fromLocalInput, toLocalInput } from "../src/lib/dates";
+import { writtenText } from "../src/lib/export";
 import { lockUntilRound, openTimeLock, roundFor, selfTest } from "../src/lib/timelock";
 
 describe("encryption", () => {
@@ -55,4 +57,11 @@ describe("CSV", () => {
     expect(r.problems).toEqual(["Row 3: this email doesn't look right"]);
   });
   it("neutralises formulas on export", () => expect(toCsv([['=1+1', 'a"b']])).toBe('\uFEFF"\'=1+1","a""b"\r\n'));
+});
+
+describe("exports", () => {
+  it("include the blank page, line breaks and all", () => {
+    const m = { name: "Zoé", answers: { ...emptyAnswers("Zoé", "zoe@example.com"), free: "Un poème\n\nsur les trains" }, transcript: null } as unknown as Parameters<typeof writtenText>[0];
+    expect(writtenText(m)).toBe("ZOÉ\n\nWhatever you feel like writing\nUn poème\n\nsur les trains\n");
+  });
 });
