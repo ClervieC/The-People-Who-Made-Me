@@ -63,8 +63,8 @@ export function ReviewStep({ c, locked, go, onDone }: { c: Contribution; locked:
           {!written && c.letter.choice !== "yes" ? <Notice>{L("You haven’t written anything yet. Even one line would mean a lot.", "Tu n’as encore rien écrit. Même une ligne compterait beaucoup.")}</Notice> : null}
           {error ? <Notice tone="error">{explain(error, L)}</Notice> : null}
           <button className="btn btn-main w-full text-lg sm:w-auto" disabled={busy || noName || badEmail || onePhoto} onClick={finish}>
-            {c.submittedAt ? L("Update my pages in the book", "Mettre à jour mes pages") : L("Add my pages to the book", "Ajouter mes pages au livre")}</button>
-          <p className="text-[0.9375rem] text-umber">{L("You can still change everything afterwards, until the deadline.", "Tu pourras encore tout modifier ensuite, jusqu’à la date limite.")}</p>
+            {L("I’ve finished", "J’ai fini")}</button>
+          <p className="text-[0.9375rem] text-umber">{c.submittedAt ? L("You’ve already told me you’ve finished. Anything you change here is saved by itself.", "Tu m’as déjà dit que tu avais fini. Ce que tu modifies ici s’enregistre tout seul.") : L("Your pages join the book. You can still come back and change everything until the deadline.", "Tes pages rejoignent le livre. Tu pourras encore revenir et tout modifier jusqu’à la date limite.")}</p>
         </div>
       ) : null}
     </div>

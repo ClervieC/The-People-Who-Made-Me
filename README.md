@@ -25,6 +25,7 @@ The deadline and reveal date are also enforced by database triggers using the da
 
 - **Changing the code.** Whoever runs the server could deploy a modified version that spies on *future* visits. It still couldn't open what is already stored.
 - **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by someone else avoids this: leave the Gmail variables empty and set the Resend ones.
+- **Using a shared computer.** If someone leaves "on this device" ticked, anyone who types their email there can open their page.
 - **Holding the recovery file.** Whoever has it, plus the database, can read everything. If the owner holds it, the secret rests on not using it.
 - **Opening an envelope.** Paper letters rely on the "Please do not open" note.
 - **drand itself.** If enough of its operators colluded, or future computers broke its cryptography, the lock could open early. If the network disappeared, the recovery file opens the vault instead.
@@ -53,11 +54,21 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 |---|---|
 | Someone lost their link, nothing written yet | **Resend** in the dashboard. The old link stops working. |
 | Someone lost their link after starting | Open `/keeper` with the recovery file, create a new link and send it to that person without opening it. |
-| Nudge someone who has started | **Remind**. The email points to their original invitation and contains no link. |
+| Nudge someone who has started | **Remind**. The email replies to their original invitation and contains no link. |
+| Someone comes back later | On the same device, they enter their email on the home page. On another device, they open their personal link. Safari can forget the device after about a week without a visit. |
 | Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until you set the new one at `/keeper`. |
 | Reveal earlier | At `/keeper`, with the recovery file. |
 | A letter arrives | **Letter arrived**, and leave it sealed. |
 | The vault doesn't open on the day | Wait a few minutes. If it still fails, open it by hand at `/keeper` with the recovery file. |
+
+### Automatic reminders
+
+Sent in the morning (Paris time) from your Gmail, once per person:
+
+- **1 November 2027**: everyone invited. People who have finished get a thank-you instead.
+- **15 and 29 November 2027**: only those who haven't pressed "I've finished".
+
+People who haven't written anything get a new link. Anyone invited less than two days before is skipped. Settings shows how many went out. The dates live in the `reminders` table.
 
 After the reveal, **The Memories** and **Export & print** appear in the menu: ZIP archive, CSV, JSON, original photographs and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them.
 
@@ -71,7 +82,7 @@ From the project folder:
 npm run backup
 ```
 
-This saves the database and photographs to `~/memory-book-backups`. Contents stay encrypted, and photographs already saved aren't downloaded again. Names, emails and participation statuses are readable, so keep the folder private. Run it every week or so once people start writing, and once more just after the deadline.
+This saves the database and photographs to `~/memory-book-backups`. Contents stay encrypted, and photographs already saved aren't downloaded again. Names, emails and participation statuses are readable, so keep the folder private. `scripts/install-weekly-backup.sh` schedules it on a Mac every Sunday at 18:00. Run it by hand once more just after the deadline.
 
 To put back whatever is missing, without changing what's there:
 
@@ -114,7 +125,7 @@ The app runs on Vercel with a Supabase Cloud project (choose the Frankfurt regio
 3. In Vercel, set every variable from `.env.example` except `SUPABASE_PUBLIC_URL` and `EMAIL_OUTBOX_DIR`. `DATABASE_URL` is Supabase's **transaction pooler** address (port 6543). Set `APP_URL` to the final address before inviting anyone.
 4. Deploy with `npx vercel --prod`.
 
-`vercel.json` checks once a day whether the reveal date has passed. Opening The Memories after that date also opens the vault at once.
+`vercel.json` checks once a day whether the reveal date has passed, and sends the reminders. Opening The Memories after that date also opens the vault at once.
 
 ## Development
 

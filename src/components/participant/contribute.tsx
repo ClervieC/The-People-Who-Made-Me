@@ -40,7 +40,7 @@ export function Contribute() {
     { name: L("Message", "Message"), title: L("A message for me", "Un message pour moi"), intro: L("A line is lovely. Three pages are lovely too.", "Une ligne, c’est parfait. Trois pages aussi.") },
     { name: L("Photos", "Photos"), title: L("Photographs", "Les photos"), intro: L("Between 2 and 10. Blurry ones are very welcome.", "Entre 2 et 10. Les floues sont les bienvenues.") },
     { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: L("Would you like to send a handwritten letter as part of your contribution?", "Aimerais-tu envoyer une lettre manuscrite avec ta contribution ?") },
-    { name: L("Review", "Relecture"), title: L("One last look", "Un dernier regard"), intro: L("Read it over, change what you like, then add it to the book.", "Relis, change ce que tu veux, puis ajoute le tout au livre.") },
+    { name: L("Review", "Relecture"), title: L("One last look", "Un dernier regard"), intro: L("Read it over, change what you like, then press “I’ve finished”.", "Relis, change ce que tu veux, puis clique sur « J’ai fini ».") },
   ];
 
   if (c.loadError) {
@@ -73,7 +73,7 @@ export function Contribute() {
           <p className="mt-6">{L(
             `Your contribution is in the book and sealed. ${c.info.ownerName} will see that you’ve taken part, but not a word of what you wrote.`,
             `Ta contribution est dans le livre, bien scellée. ${c.info.ownerName} verra que tu as participé, mais pas un mot de ce que tu as écrit.`)}</p>
-          <p className="mt-4">{L(`Thought of something else? Come back with your personal link and change anything until ${lastDay}.`, `Autre chose te revient ? Reviens avec ton lien personnel et modifie ce que tu veux jusqu’au ${lastDay}.`)}</p>
+          <p className="mt-4">{L(`Thought of something else? Come back whenever you like and change anything until ${lastDay}.`, `Autre chose te revient ? Reviens quand tu veux et modifie ce que tu veux jusqu’au ${lastDay}.`)}</p>
           {c.letter.choice === "yes" && c.letter.status !== "sent" ? <p className="mt-4">{L("Once your letter is in the post, come back and mark it as sent.", "Une fois ta lettre postée, reviens l’indiquer comme envoyée.")}</p> : null}
           <button className="btn btn-quiet mt-8" onClick={() => go(5)}>{L("Go back to my page", "Revenir à ma page")}</button>
         </div>

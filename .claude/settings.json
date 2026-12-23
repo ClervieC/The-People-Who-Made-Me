@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash /private/tmp/claude-501/s/422152174997/scratchpad/ship.sh)"
+    ]
+  }
+}

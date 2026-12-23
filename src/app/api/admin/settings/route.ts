@@ -6,8 +6,14 @@ import { requireAdmin } from "@/lib/server/supabase";
 
 export const GET = route(async () => {
   await requireAdmin();
-  const [s, vault] = await Promise.all([getSettings(), getVault()]);
+  const [s, vault, reminders] = await Promise.all([
+    getSettings(),
+    getVault(),
+    db()`select send_on::text as day, audience, (select count(*)::int from public.reminder_deliveries d where d.send_on = r.send_on) as sent
+      from public.reminders r order by send_on`,
+  ]);
   return {
+    reminders,
     settings: {
       owner_name: s.owner_name, timezone: s.timezone, deadline_at: s.deadline_at, reveal_at: s.reveal_at,
       email_subject_en: s.email_subject_en, email_body_en: s.email_body_en,

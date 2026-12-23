@@ -2,22 +2,26 @@
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/scrapbook";
 import { api, messageOf } from "@/lib/client/api";
-import { formatMoment, fromLocalInput, toLocalInput } from "@/lib/dates";
+import { formatDay, formatMoment, fromLocalInput, toLocalInput } from "@/lib/dates";
 
 type Values = { owner_name: string; timezone: string; deadline_at: string; reveal_at: string; email_subject_en: string; email_body_en: string; email_subject_fr: string; email_body_fr: string };
 type Vault = { unlockAt: string; createdAt: string; fingerprint: string; released: boolean } | null;
 
+type Reminder = { day: string; audience: "everyone" | "unfinished"; sent: number };
+
 export function SettingsForm() {
   const [v, setV] = useState<Values | null>(null);
   const [vault, setVault] = useState<Vault>(null);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "good" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    api<{ settings: Values; vault: Vault }>("admin/settings").then(({ settings: s, vault }) => {
+    api<{ settings: Values; vault: Vault; reminders: Reminder[] }>("admin/settings").then(({ settings: s, vault, reminders }) => {
       setV({ ...s, deadline_at: toLocalInput(s.deadline_at, s.timezone), reveal_at: toLocalInput(s.reveal_at, s.timezone) });
       setVault(vault);
+      setReminders(reminders);
     }, (e) => setMessage({ tone: "error", text: messageOf(e) }));
   }, []);
 
@@ -45,6 +49,12 @@ export function SettingsForm() {
         })}>Create the vault</button> : null}
         {!vault?.released ? <p><button className="link min-h-11" disabled={busy} onClick={() => run(async () => { setLink((await api<{ url: string }>("admin/keeper-link", "POST", {})).url); return "This link works once. Send it to the person who will hold the recovery file for you."; })}>{vault ? "Replace the vault (only before anyone writes)" : "Or let someone else hold the recovery file"}</button></p> : null}
         {link ? <input readOnly className="field" aria-label="Vault link" value={link} onFocus={(e) => e.target.select()} /> : null}
+      </section>
+      <section className="space-y-4">
+        <h2 className="text-3xl">Automatic reminders</h2>
+        <ul className="divide-y divide-sand border-y border-sand">{reminders.map((r) => <li key={r.day} className="flex flex-wrap justify-between gap-x-6 py-3">
+          <span><strong>{formatDay(`${r.day}T12:00:00Z`, "UTC")}</strong>, {r.audience === "everyone" ? "to everyone invited" : "to those who haven’t pressed “I’ve finished”"}</span>
+          <span className="text-umber">{r.sent ? `Sent to ${r.sent}` : "Not sent yet"}</span></li>)}</ul>
       </section>
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
       <form className="space-y-10" onSubmit={(e) => { e.preventDefault(); void run(async () => {

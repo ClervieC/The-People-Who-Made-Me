@@ -8,7 +8,7 @@ import postgres from "postgres";
 
 process.umask(0o077);
 const root = process.argv[2] ?? `${homedir()}/memory-book-backups`;
-const TABLES = ["settings", "vault", "participants", "invitations", "contributions", "photos", "letters"];
+const TABLES = ["settings", "vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries"];
 const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 1 });
 const files = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } }).storage.from("photographs");
 
@@ -17,7 +17,11 @@ try {
   // One snapshot, kept as Postgres wrote it so dates lose no precision.
   const parts = await sql.begin("isolation level repeatable read read only", async (tx) => {
     const out = [];
-    for (const t of TABLES) out.push(`${JSON.stringify(t)}:${(await tx.unsafe(`select coalesce(json_agg(t), '[]')::text as rows from public.${t} t`))[0].rows}`);
+    for (const t of TABLES) {
+      // Databases that haven't had the reminders migration yet.
+      if (t.startsWith("reminder") && !(await tx`select to_regclass(${`public.${t}`}) as found`)[0].found) { console.log(`No ${t} table yet, skipped.`); continue; }
+      out.push(`${JSON.stringify(t)}:${(await tx.unsafe(`select coalesce(json_agg(t), '[]')::text as rows from public.${t} t`))[0].rows}`);
+    }
     return out;
   });
   const text = `{${parts.join(",\n")}}`;

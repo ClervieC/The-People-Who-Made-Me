@@ -174,7 +174,7 @@ try {
   await alice.getByLabel("I have sent it.").check();
   await shot(alice, "letter-desktop");
   await button(alice, "Next").click(); await alice.getByText("the night train").waitFor(); await shot(alice, "review-desktop");
-  await button(alice, "Add my pages to the book").click(); await alice.getByRole("heading", { name: "Thank you, Alice." }).waitFor(); await shot(alice, "done-desktop");
+  await button(alice, "I’ve finished").click(); await alice.getByRole("heading", { name: "Thank you, Alice." }).waitFor(); await shot(alice, "done-desktop");
 
   section("Coming back on another device, and editing");
   const phone = await visitor(390, 844);

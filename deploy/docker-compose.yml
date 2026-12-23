@@ -102,9 +102,10 @@ services:
       - node
       - -e
       - |
-        const run = () => fetch("http://app:3000/api/cron/reveal", { headers: { authorization: "Bearer " + process.env.CRON_SECRET } })
-          .then((r) => r.ok || console.error("reveal check failed:", r.status), (e) => console.error("reveal check failed:", e.message));
-        setTimeout(run, 15000); setInterval(run, 600000);
+        const run = (job) => fetch("http://app:3000/api/cron/" + job, { headers: { authorization: "Bearer " + process.env.CRON_SECRET } })
+          .then((r) => r.ok || console.error(job, "failed:", r.status), (e) => console.error(job, "failed:", e.message));
+        setTimeout(() => run("reveal"), 15000); setInterval(() => run("reveal"), 600000);
+        setInterval(() => { if (new Date().getUTCHours() === 9) run("reminders"); }, 3600000);
 
 volumes:
   db:

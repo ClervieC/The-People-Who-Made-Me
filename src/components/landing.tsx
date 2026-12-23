@@ -1,5 +1,6 @@
 "use client";
 import { LanguageSwitch, useLanguage } from "./language";
+import { ReturnForm } from "./participant/return-form";
 import { Polaroid, Postmark, Stamp } from "./scrapbook";
 
 export function Landing({ deadline }: { deadline: { en: string; fr: string } }) {
@@ -16,6 +17,7 @@ export function Landing({ deadline }: { deadline: { en: string; fr: string } }) 
               "For my 30th birthday, I’m making a real book, printed on paper, filled by the people I’ve loved, laughed with, worked with and travelled with.",
               "Pour mes 30 ans, je fabrique un vrai livre, en papier, rempli par les personnes que j’ai aimées, avec qui j’ai ri, travaillé et voyagé.")}</p>
             <p className="hand mt-8 -rotate-1">{L("Were you invited? Your personal link is in your email.", "Tu as reçu une invitation ? Ton lien personnel est dans l’e-mail.")}</p>
+            <div className="mt-6"><ReturnForm /></div>
           </div>
           <div className="relative mx-auto h-[29rem] w-full max-w-[31rem] sm:h-[34rem]">
             <Polaroid scene="hills" caption={L("the long way round", "le grand détour")} className="settle absolute left-0 top-4 w-[52%] -rotate-6" />

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { LanguageSwitch, suggestLanguage, useLanguage } from "@/components/language";
 import { Notice, Polaroid, Postmark, Stamp } from "@/components/scrapbook";
 import { api, explain } from "@/lib/client/api";
+import { forgetPage, rememberPage } from "@/lib/client/device";
 import { currentLink, rememberLink } from "@/lib/client/link";
+import { ReturnForm } from "./return-form";
 import { deriveLink } from "@/lib/crypto";
 import { formatDay } from "@/lib/dates";
 
@@ -22,6 +24,7 @@ export function Welcome() {
   const [error, setError] = useState<unknown>(null);
   const [formError, setFormError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
@@ -51,6 +54,9 @@ export function Welcome() {
     setFormError(null);
     try {
       await api("participant/session", "POST", { auth, email });
+      const secret = currentLink();
+      if (remember && secret) await rememberPage(email, secret);
+      else await forgetPage(email);
       router.push("/contribute");
     } catch (err) {
       setFormError(err);
@@ -72,6 +78,7 @@ export function Welcome() {
             <div className="mt-5"><Notice tone="error">{missing
               ? L("Open the link in your invitation email. If you copied it, make sure you copied all of it.", "Ouvre le lien de ton e-mail d’invitation. Si tu l’as copié, vérifie qu’il est complet.")
               : explain(error, L)}</Notice></div>
+            <div className="mt-8 border-t border-sand pt-6"><ReturnForm /></div>
           </div>
         ) : !invitation ? (
           <div className="sheet mx-auto min-h-96 max-w-3xl p-10" role="status">{L("Opening your invitation…", "Ouverture de ton invitation…")}</div>
@@ -104,6 +111,7 @@ export function Welcome() {
                   <label htmlFor="email" className="block font-medium">{L("Confirm your email to open your page", "Confirme ton e-mail pour ouvrir ta page")}</label>
                   <p id="email-hint" className="text-[0.9375rem] text-umber">{L("The one that starts with", "Celui qui commence par")} {invitation.emailHint}</p>
                   <input id="email" className="field" type="email" autoComplete="email" required value={email} aria-describedby="email-hint" onChange={(e) => setEmail(e.target.value)} />
+                  <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]"><input type="checkbox" className="size-5 shrink-0 accent-rust" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{L("Next time, let me in with just my email on this device", "La prochaine fois, mon e-mail suffira sur cet appareil")}</label>
                   {formError ? <Notice tone="error">{explain(formError, L)}</Notice> : null}
                   <button className="btn btn-main w-full" disabled={busy}>{invitation.started ? L("Return to my page", "Revenir à ma page") : L("Start my page", "Commencer ma page")}</button>
                 </form>
