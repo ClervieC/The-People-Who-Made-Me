@@ -2,7 +2,7 @@ import { z } from "zod";
 import { PersonInput } from "@/lib/person";
 import { db } from "@/lib/server/db";
 import { ApiError, body, route } from "@/lib/server/http";
-import { requireAdmin } from "@/lib/server/supabase";
+import { eraseFiles, requireAdmin } from "@/lib/server/supabase";
 
 type Ctx = { params: Promise<{ id: string }> };
 const idOf = async ({ params }: Ctx) => {
@@ -30,13 +30,21 @@ export const PATCH = route(async (req, c: Ctx) => {
   });
 });
 
-export const DELETE = route(async (_req, c: Ctx) => {
+/** Erases a person and everything they sent, files included. There is no way back. */
+export const DELETE = route(async (req, c: Ctx) => {
   await requireAdmin();
   const id = await idOf(c);
+  const { withContent } = await body(req, z.object({ withContent: z.boolean() }));
   await db().begin(async (tx) => {
-    await tx`select 1 from public.participants where id = ${id} for update`;
+    const [person] = await tx`select 1 from public.participants where id = ${id} for update`;
+    if (!person) throw new ApiError(404, "NOT_FOUND", "This participant no longer exists.");
     const [begun] = await tx`select 1 from public.contributions where participant_id = ${id}`;
-    if (begun) throw new ApiError(409, "HAS_CONTENT", "They've already written something, so they can't be removed.");
+    // They may have started since the dashboard was loaded.
+    if (begun && !withContent) throw new ApiError(409, "HAS_CONTENT", "They’ve started writing in the meantime. Nothing was deleted. Try again if you still want to.");
+    const photos = await tx<{ id: string }[]>`select id from public.photos where participant_id = ${id}`;
+    const voices = await tx<{ id: string }[]>`select id from public.recordings where participant_id = ${id}`;
     await tx`delete from public.participants where id = ${id}`;
+    // Last, so a storage problem undoes the rest and it can simply be tried again.
+    await eraseFiles(id, photos.map((p) => p.id), voices.map((v) => v.id));
   });
 });

@@ -100,3 +100,14 @@ export async function removePhotos(participantId: string, photoIds: string[]) {
   // The database row is already gone, so a leftover encrypted file is only clutter.
   if (error) console.error("Could not remove stored photographs:", error.message);
 }
+
+/** Unlike the two above, this fails loudly: the owner asked for everything to go. */
+export async function eraseFiles(participantId: string, photoIds: string[], voiceIds: string[]) {
+  const paths = [...photoIds.flatMap((id) => SIZES.map((s) => path(participantId, id, s))), ...voiceIds.map((id) => voicePath(participantId, id))];
+  if (!paths.length) return;
+  const { error } = await storage().remove(paths);
+  if (error) {
+    console.error("Could not erase stored files:", error.message);
+    throw new ApiError(502, "STORAGE_FAILED", "Their files couldn’t be erased, so nothing was deleted. Please try again in a moment.");
+  }
+}

@@ -11,6 +11,7 @@ const hand = Caveat({ variable: "--font-hand-face", subsets: ["latin", "latin-ex
 export const metadata: Metadata = {
   title: "The People Who Made Me",
   description: "A collection of memories, stories & little pieces of life.",
+  manifest: "/manifest.webmanifest",
   appleWebApp: { title: "30 ans", capable: false },
   robots: { index: false, follow: false },
 };

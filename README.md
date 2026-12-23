@@ -59,6 +59,7 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 | Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until you set the new one at `/keeper`. |
 | Reveal earlier | At `/keeper`, with the recovery file. |
 | Storage fills up | You get an email at 70 % and 90 %, and the dashboard shows a gauge. Upgrade the Supabase plan, set `STORAGE_LIMIT_GB` in Vercel to the new size, and redeploy. |
+| Remove someone | **Delete**. It erases the person and everything they sent, at any time, for good. Older backups and sent emails still hold their details; delete those yourself if needed. |
 | A letter arrives | **Letter arrived**, and leave it sealed. |
 | The vault doesn't open on the day | Wait a few minutes. If it still fails, open it by hand at `/keeper` with the recovery file. |
 
