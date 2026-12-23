@@ -47,12 +47,12 @@ export function LetterStep({ c }: { c: Contribution }) {
 
       {choice === "yes" ? (
         <>
-          <div className="border border-sand bg-[#f4eada] p-5 shadow-md sm:-rotate-1 sm:p-8">
+          <div className="border border-sky rounded-xl bg-mist p-5 shadow-md sm:-rotate-1 sm:p-8">
             <div className="flex items-start justify-between gap-4">
-              <p className="max-w-[13rem] border-2 border-rust p-3 font-medium leading-snug text-rust">{L(`Please do not open before ${reveal}`, `Merci de ne pas ouvrir avant le ${reveal}`)}</p>
+              <p className="max-w-[13rem] border-2 border-raspberry p-3 font-medium leading-snug text-raspberry">{L(`Please do not open before ${reveal}`, `Merci de ne pas ouvrir avant le ${reveal}`)}</p>
               <div className="flex"><Postmark className="hidden w-32 sm:block" /><Stamp className="w-14" /></div>
             </div>
-            <address className="ml-auto mt-8 min-h-24 w-fit whitespace-pre-line font-serif text-2xl not-italic leading-snug sm:mr-8">{address || (error ? "" : "…")}</address>
+            <address className="ml-auto mt-8 min-h-24 w-fit whitespace-pre-line font-display text-2xl not-italic leading-snug sm:mr-8">{address || (error ? "" : "…")}</address>
           </div>
           <div className="space-y-4">
             <p>{L("Write anything you want: a personal message, a memory, a story, some advice or simply a little note. Your letter will be included in the printed memory book.", "Écris ce que tu veux : un message, un souvenir, une histoire, un conseil ou juste un petit mot. Ta lettre aura sa place dans le livre imprimé.")}</p>
@@ -70,11 +70,11 @@ export function LetterStep({ c }: { c: Contribution }) {
 function Options<T extends string>({ legend, name, options, value, onPick }: { legend: string; name: string; options: [T, string][]; value: T | null; onPick: (v: T) => void }) {
   return (
     <fieldset>
-      <legend className="font-serif text-[1.65rem] font-semibold leading-tight">{legend}</legend>
-      <div className="mt-4 divide-y divide-sand border-y border-sand">
+      <legend className="font-display text-[1.65rem] font-semibold leading-tight">{legend}</legend>
+      <div className="mt-4 divide-y divide-sky border-y border-sky">
         {options.map(([v, label]) => (
-          <label key={v} className="flex min-h-14 cursor-pointer items-center gap-4 px-2 py-3 hover:bg-sand/15 has-checked:bg-sand/25 has-checked:font-medium">
-            <input type="radio" name={name} className="size-5 shrink-0 accent-rust" checked={value === v} onChange={() => onPick(v)} />{label}
+          <label key={v} className="flex min-h-14 cursor-pointer items-center gap-4 px-2 py-3 hover:bg-sky/15 has-checked:bg-sky/25 has-checked:font-medium">
+            <input type="radio" name={name} className="size-5 shrink-0 accent-raspberry" checked={value === v} onChange={() => onPick(v)} />{label}
           </label>
         ))}
       </div>

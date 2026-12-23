@@ -89,22 +89,22 @@ export function VoiceMessage({ c }: { c: Contribution }) {
 
   const idle = !recording && progress === null;
   return (
-    <section className="mt-14 border-t border-sand pt-10">
-      <h2 className="font-serif text-[1.65rem] font-semibold leading-tight">{L("Or say it out loud", "Ou dis-le de vive voix")}</h2>
+    <section className="mt-14 border-t border-sky pt-10">
+      <h2 className="font-display text-[1.65rem] font-semibold leading-tight">{L("Or say it out loud", "Ou dis-le de vive voix")}</h2>
       <p className="mt-2 max-w-xl">{L("Up to three minutes, if you like. A story, a song, a hello. I’ll hear it on the day the book opens.", "Trois minutes au maximum, si tu en as envie. Une histoire, une chanson, un bonjour. Je l’écouterai le jour où le livre s’ouvrira.")}</p>
 
       <div className="mt-6 space-y-4">
         {recording ? (
-          <div className="flex flex-wrap items-center gap-5 border border-sand bg-white/50 p-4">
-            <span className="size-3 animate-pulse rounded-full bg-rust motion-reduce:animate-none" aria-hidden />
-            <span className="font-serif text-3xl font-semibold tabular-nums" role="timer">{clock(seconds)} <span className="font-sans text-base font-normal text-umber">/ {clock(MAX_SECONDS)}</span></span>
+          <div className="flex flex-wrap items-center gap-5 border border-sky bg-white/50 p-4">
+            <span className="size-3 animate-pulse rounded-full bg-raspberry motion-reduce:animate-none" aria-hidden />
+            <span className="font-display text-3xl font-semibold tabular-nums" role="timer">{clock(seconds)} <span className="font-sans text-base font-normal text-slate">/ {clock(MAX_SECONDS)}</span></span>
             <button className="btn btn-main ml-auto" onClick={() => recorder.current?.stop()}>{L("Stop", "Arrêter")}</button>
             <span className="sr-only" role="status">{L("Recording", "Enregistrement en cours")}</span>
           </div>
         ) : null}
-        {progress !== null ? <div role="status"><progress className="h-2 w-full" max={1} value={progress} aria-label={L("Saving your message", "Enregistrement de ton message")} /><p className="text-[0.9375rem] text-umber">{L("Locking and saving your message…", "Chiffrement et enregistrement de ton message…")}</p></div> : null}
+        {progress !== null ? <div role="status"><progress className="h-2 w-full" max={1} value={progress} aria-label={L("Saving your message", "Enregistrement de ton message")} /><p className="text-[0.9375rem] text-slate">{L("Locking and saving your message…", "Chiffrement et enregistrement de ton message…")}</p></div> : null}
         {idle && c.voice ? (c.voice.url ? <audio controls preload="metadata" src={c.voice.url} className="w-full" aria-label={L("Your voice message", "Ton message vocal")} />
-          : <p className="text-umber">{c.voice.failed ? L("Your message is saved, but it couldn’t be loaded. Reload the page to listen to it.", "Ton message est bien enregistré, mais impossible de le charger. Recharge la page pour l’écouter.") : L("Loading your message…", "Chargement de ton message…")}</p>) : null}
+          : <p className="text-slate">{c.voice.failed ? L("Your message is saved, but it couldn’t be loaded. Reload the page to listen to it.", "Ton message est bien enregistré, mais impossible de le charger. Recharge la page pour l’écouter.") : L("Loading your message…", "Chargement de ton message…")}</p>) : null}
         {error ? <Notice tone="error">{explain(error, L)}{failed ? <div><button className="link min-h-11" onClick={() => keep(failed)}>{L("Try again with the same recording", "Réessayer avec le même enregistrement")}</button></div> : null}</Notice> : null}
 
         {idle ? (confirming ? (
@@ -114,12 +114,12 @@ export function VoiceMessage({ c }: { c: Contribution }) {
         ) : (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {supported ? <button className="btn btn-quiet" disabled={asking} onClick={record}>{c.voice ? L("Record again", "Recommencer") : L("Record a message", "Enregistrer un message")}</button> : null}
-            <label className="link inline-flex min-h-11 items-center has-focus-visible:outline-3 has-focus-visible:outline-rust">{L("Choose an audio file", "Choisir un fichier audio")}
+            <label className="link inline-flex min-h-11 items-center has-focus-visible:outline-3 has-focus-visible:outline-raspberry">{L("Choose an audio file", "Choisir un fichier audio")}
               <input type="file" className="sr-only" accept="audio/*,.m4a,.mp3,.wav" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void keep(f); }} /></label>
             {c.voice ? <button className="link min-h-11" onClick={() => setConfirming(true)}>{L("Remove", "Retirer")}</button> : null}
           </div>
         )) : null}
-        {idle && c.voice && !confirming ? <p className="text-[0.9375rem] text-umber">{L("Saved. A new recording takes its place.", "Enregistré. Un nouvel enregistrement le remplacera.")}</p> : null}
+        {idle && c.voice && !confirming ? <p className="text-[0.9375rem] text-slate">{L("Saved. A new recording takes its place.", "Enregistré. Un nouvel enregistrement le remplacera.")}</p> : null}
       </div>
     </section>
   );

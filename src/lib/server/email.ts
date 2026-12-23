@@ -25,7 +25,7 @@ function render(template: string, person: Person, settings: Settings, link: stri
   return safe.replace(/\{\{(\w+)\}\}/g, (all, key: string) => {
     if (key === "link" && link) {
       return html
-        ? `<br><a href="${link}" style="display:inline-block;margin:8px 0 14px;padding:14px 26px;background:#38332F;color:#F8F3EA;text-decoration:none;font-family:Arial,sans-serif;font-size:16px">${label}</a><br><a href="${link}" style="font-size:12px;color:#6B5140;word-break:break-all">${link}</a>`
+        ? `<br><a href="${link}" style="display:inline-block;margin:8px 0 14px;padding:14px 26px;background:#C22468;color:#FFFFFF;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-size:16px">${label}</a><br><a href="${link}" style="font-size:12px;color:#4C5D7D;word-break:break-all">${link}</a>`
         : link;
     }
     const value = values[key];
@@ -136,7 +136,7 @@ type Thread = { messageId?: string; inReplyTo?: string };
 
 async function send(person: Person, subject: string, template: string, settings: Settings, link: string | null, thread: Thread, photo?: Buffer): Promise<void> {
   const text = render(template, person, settings, link, false);
-  const html = `<div style="background:#EDE2D0;padding:32px 12px"><div style="max-width:560px;margin:auto;background:#FBF7F0;padding:36px 32px;color:#38332F;font-family:Georgia,serif;font-size:17px;line-height:1.6">${render(template, person, settings, link, true).replace(/\n/g, "<br>")}${photo ? '<img src="cid:photo" alt="" style="display:block;width:100%;height:auto;margin-top:28px">' : ""}</div></div>`;
+  const html = `<div style="background:#E3F4FD;padding:32px 12px"><div style="max-width:560px;margin:auto;background:#FFFFFF;border-top:8px solid #F794B8;border-radius:16px;padding:36px 32px;color:#22304D;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">${render(template, person, settings, link, true).replace(/\n/g, "<br>")}${photo ? '<img src="cid:photo" alt="" style="display:block;width:100%;height:auto;margin-top:28px">' : ""}</div></div>`;
 
   // For local development and tests only. The file contains private links.
   if (outboxDir()) {

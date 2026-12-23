@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitch, useLanguage } from "@/components/language";
-import { Notice } from "@/components/scrapbook";
+import { Confetti, Notice } from "@/components/scrapbook";
 import { ApiFailure, explain } from "@/lib/client/api";
 import { type Contribution, useContribution } from "@/lib/client/useContribution";
 import { FREE, MEMORIES, MESSAGE } from "@/lib/contribution";
@@ -71,6 +71,7 @@ export function Contribute() {
   if (finished) {
     return (
       <Frame>
+        <Confetti />
         <div className="sheet settle mx-auto max-w-2xl p-7 sm:p-14">
           <p className="hand">{L("Tucked safely between the pages", "Bien rangé entre les pages")}</p>
           <h1 ref={top} tabIndex={-1} className="mt-2 text-5xl outline-none">{L(`Thank you, ${c.info.firstName}.`, `Merci, ${c.info.firstName}.`)}</h1>
@@ -94,7 +95,7 @@ export function Contribute() {
             {steps.map((s, i) => (
               <li key={s.name}>
                 <button type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined} aria-label={`${i + 1}. ${s.title}`}
-                  className={`block min-h-11 w-full border-t-4 pt-2 text-left text-[0.9375rem] ${i === step ? "border-rust font-semibold" : i < step ? "border-brown" : "border-sand text-umber"}`}>
+                  className={`block min-h-11 w-full border-t-[6px] pt-2 text-left text-[0.9375rem] ${i === step ? "border-raspberry font-semibold" : i < step ? "border-azure" : "border-sky text-slate"}`}>
                   <span className="hidden sm:inline">{s.name}</span>
                 </button>
               </li>
@@ -118,7 +119,7 @@ export function Contribute() {
       </article>
 
       {!locked ? (
-        <div className="sticky bottom-0 z-10 mt-4 border-t border-sand bg-cream px-1 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 z-10 mt-4 border-t border-sky bg-white px-1 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between gap-3">
             <button className="btn btn-quiet" onClick={() => go(step - 1)} disabled={step === 0}>{L("Back", "Retour")}</button>
             <SaveStatus c={c} lastDay={lastDay} />
@@ -140,7 +141,7 @@ function SaveStatus({ c, lastDay }: { c: Contribution; lastDay: string }) {
     error: "",
   }[c.save];
   return (
-    <div role="status" className={`text-center text-[0.9375rem] leading-snug ${c.save === "error" ? "text-rust" : "text-umber"}`}>
+    <div role="status" className={`text-center text-[0.9375rem] leading-snug ${c.save === "error" ? "text-raspberry" : "text-slate"}`}>
       {c.save === "error" ? explain(c.saveError, L) : text}
       {c.saveError instanceof ApiFailure && c.saveError.code === "CHANGED_ELSEWHERE" ? <> <button className="link" onClick={() => location.reload()}>{L("Reload", "Recharger")}</button></> : null}
       {c.saveError instanceof ApiFailure && c.saveError.code === "NO_SESSION" ? <> <Link className="link" href="/i">{L("Open", "Ouvrir")}</Link></> : null}

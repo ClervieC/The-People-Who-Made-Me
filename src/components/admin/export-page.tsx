@@ -64,7 +64,7 @@ export function ExportPage() {
       <p className="mt-3">Files are unlocked in your browser and saved to this computer. Keep a copy somewhere safe.</p>
       <label className="mt-7 block max-w-sm">Include<select className="field mt-1" value={person} onChange={(e) => setPerson(e.target.value)}><option value="">Everyone</option>{all.map((m: Memory) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       {status ? <div className="mt-5"><Notice tone={status.tone}>{status.text}</Notice></div> : null}
-      <ul className="mt-6 divide-y divide-sand border-y border-sand">
+      <ul className="mt-6 divide-y divide-sky border-y border-sky">
         {row("Everything", `Words, captions, letters you’ve typed out ${total} original photographs and ${voices.length} voice ${voices.length === 1 ? "message" : "messages"}, in one folder per person.`, <button className="btn btn-main" disabled={busy} onClick={() => archive(true, true, true, "the-people-who-made-me.zip")}>Download all (ZIP)</button>)}
         {row("Written contributions", "A readable text file for each person, plus the data files.", button("Download words (ZIP)", () => archive(true, false, false, "written-contributions.zip")))}
         {row("Original photographs", "Print-size files, up to 3600 pixels on the long side.", button("Download photographs (ZIP)", () => archive(false, true, false, "photographs.zip")))}

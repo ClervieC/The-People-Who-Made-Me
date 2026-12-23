@@ -3,7 +3,7 @@ import Image from "next/image";
 import logo from "@/assets/logo.webp";
 import { LanguageSwitch, useLanguage } from "./language";
 import { ReturnForm } from "./participant/return-form";
-import { Polaroid, Postmark, Stamp } from "./scrapbook";
+import { Balloons, Polaroid, Postmark, Stamp } from "./scrapbook";
 
 export function Landing({ deadline }: { deadline: { en: string; fr: string } }) {
   const { lang, L } = useLanguage();
@@ -13,28 +13,29 @@ export function Landing({ deadline }: { deadline: { en: string; fr: string } }) 
       <main>
         <section className="grid items-center gap-12 pt-4 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <h1 className="text-[clamp(3.25rem,9vw,5.5rem)] leading-[0.92] tracking-tight">The People<br />Who <em className="font-medium text-rust">Made</em> Me</h1>
-            <p className="mt-6 max-w-md font-serif text-2xl leading-snug">{L("A collection of memories, stories & little pieces of life.", "Une collection de souvenirs, d’histoires et de petits morceaux de vie.")}</p>
+            <h1 className="text-[clamp(3rem,8vw,4.75rem)] leading-[0.98]">The People<br />Who <em className="not-italic text-raspberry">Made</em> Me</h1>
+            <p className="mt-6 max-w-md text-xl leading-snug text-slate">{L("A collection of memories, stories & little pieces of life.", "Une collection de souvenirs, d’histoires et de petits morceaux de vie.")}</p>
             <p className="mt-6 max-w-lg">{L(
               "For my 30th birthday, I’m making a real book, printed on paper, filled by the people I’ve loved, laughed with, worked with and travelled with.",
               "Pour mes 30 ans, je fabrique un vrai livre, en papier, rempli par les personnes que j’ai aimées, avec qui j’ai ri, travaillé et voyagé.")}</p>
-            <p className="hand mt-8 -rotate-1">{L("Were you invited? Your personal link is in your email.", "Tu as reçu une invitation ? Ton lien personnel est dans l’e-mail.")}</p>
+            <p className="hand mt-8 -rotate-1 text-balance">{L("Were you invited? Your personal link is in your email.", "Tu as reçu une invitation ? Ton lien personnel est dans l’e-mail.")}</p>
             <div className="mt-6"><ReturnForm /></div>
           </div>
           <div className="relative mx-auto h-[29rem] w-full max-w-[31rem] sm:h-[34rem]">
+            <Balloons className="absolute -top-14 left-[32%] w-[38%] lg:-top-52" />
             <Polaroid scene="hills" caption={L("the long way round", "le grand détour")} className="settle absolute left-0 top-4 w-[52%] -rotate-6" />
             <Polaroid scene="sea" caption={L("that one summer", "cet été-là")} className="settle tape absolute right-0 top-0 w-[50%] rotate-3 [animation-delay:120ms]" />
             <Polaroid scene="table" caption={L("one more slice", "encore une part")} className="settle absolute bottom-0 left-[8%] w-[46%] rotate-2 [animation-delay:240ms]" />
             <div className="settle sheet absolute bottom-6 right-0 w-[47%] rotate-[-4deg] p-4 [animation-delay:360ms]">
               <div className="flex items-start justify-between"><Postmark className="w-[58%]" /><Stamp className="w-[27%]" /></div>
-              <p className="hand mt-3 border-t border-sand pt-2 max-sm:text-lg max-sm:leading-tight">{L("Wish you were in this book", "Il ne manque que toi dans ce livre")}</p>
+              <p className="hand mt-3 border-t border-sky pt-2 max-sm:text-lg max-sm:leading-tight">{L("Wish you were in this book", "Il ne manque que toi dans ce livre")}</p>
             </div>
           </div>
         </section>
 
         <section className="sheet mt-20">
           <div className="airmail h-3" aria-hidden="true" />
-          <div className="grid gap-10 p-6 sm:p-12 md:grid-cols-2 md:divide-x md:divide-sand">
+          <div className="grid gap-10 p-6 sm:p-12 md:grid-cols-2 md:divide-x md:divide-sky">
             <div className="md:pr-10">
               <h2 className="text-4xl">{L("How to take part", "Comment participer")}</h2>
               <p className="mt-4">{L(

@@ -1,68 +1,77 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-display: var(--font-fredoka), system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --font-hand: var(--font-hand-face), cursive;
 }
 @theme {
-  --color-cream: #ede2d0;
-  --color-sand: #c5a889;
-  --color-brown: #8d6e55;
-  --color-sage: #a5a58d;
-  --color-terracotta: #c58e83;
-  --color-charcoal: #38332f;
-  /* Derived from the palette so small text keeps enough contrast. */
-  --color-paper: #fbf7f0;
-  --color-umber: #6b5140;
-  --color-rust: #8f4a3b;
-  --color-moss: #565a42;
+  /* Surfaces and lines */
+  --color-paper: #ffffff;
+  --color-mist: #f0f9ff;
+  --color-sky: #b3dcf5;
+  --color-pink: #f794b8;
+  --color-sun: #ffcf4a;
+  /* Dark enough for text and controls on white */
+  --color-azure: #3b8dc0;
+  --color-navy: #22304d;
+  --color-slate: #4c5d7d;
+  --color-raspberry: #c22468;
+  --color-ocean: #1c6f96;
 }
 
 @layer base {
-  html { background: var(--color-cream); color: var(--color-charcoal); -webkit-text-size-adjust: 100%; }
+  html { background: #fff; color: var(--color-navy); -webkit-text-size-adjust: 100%; }
   body {
     @apply font-sans antialiased;
     font-size: 1.0625rem; line-height: 1.6; min-height: 100dvh; overflow-x: clip; font-variant-numeric: lining-nums;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cg transform='translate(89 57) rotate(156)' fill='%23ffd3e2'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(23 219) rotate(167)' fill='%23c9e8fa'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(46 292) rotate(12)' fill='%23ffeaa6'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23ffeaa6' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(70 428) rotate(164)' fill='%23ffd3e2'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(37 510) rotate(118)' fill='%23c9e8fa'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(140 86) rotate(62)' fill='%23ffd3e2'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23ffd3e2' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(143 149) rotate(40)' fill='%23c9e8fa'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(216 327) rotate(102)' fill='%23ffeaa6'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(184 448) rotate(17)' fill='%23ffd3e2'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23ffd3e2' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(191 503) rotate(63)' fill='%23c9e8fa'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(332 55) rotate(109)' fill='%23ffd3e2'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(332 152) rotate(172)' fill='%23c9e8fa'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23c9e8fa' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(295 331) rotate(28)' fill='%23ffeaa6'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(338 443) rotate(79)' fill='%23ffd3e2'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(276 539) rotate(79)' fill='%23c9e8fa'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23c9e8fa' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(412 84) rotate(20)' fill='%23ffd3e2'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(397 171) rotate(179)' fill='%23c9e8fa'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(420 275) rotate(7)' fill='%23ffeaa6'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23ffeaa6' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(432 444) rotate(77)' fill='%23ffd3e2'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(402 567) rotate(164)' fill='%23c9e8fa'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(523 80) rotate(165)' fill='%23ffd3e2'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23ffd3e2' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(542 205) rotate(115)' fill='%23c9e8fa'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3Cg transform='translate(542 326) rotate(86)' fill='%23ffeaa6'%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(508 382) rotate(167)' fill='%23ffd3e2'%3E%3Cpath d='M-7 0q3.500-6 7 0t7 0' fill='none' stroke='%23ffd3e2' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(513 560) rotate(124)' fill='%23c9e8fa'%3E%3Crect x='-3' y='-8' width='6' height='16' rx='2'/%3E%3C/g%3E%3C/svg%3E");
   }
-  h1, h2, h3 { @apply font-serif; line-height: 1.1; font-weight: 600; text-wrap: balance; }
+  h1, h2, h3 { @apply font-display; line-height: 1.12; font-weight: 600; text-wrap: balance; }
   button, [role="button"], label:has(input[type="file"]) { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-rust); outline-offset: 3px; }
-  ::selection { background: #e3c1b6; }
+  :focus-visible { outline: 3px solid var(--color-raspberry); outline-offset: 3px; }
+  ::selection { background: #ffd3e2; }
 }
 
 @layer components {
-  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 py-2.5 font-medium transition-colors disabled:opacity-50; border-radius: 3px; }
-  .btn-main { @apply bg-charcoal text-paper hover:bg-umber; }
-  .btn-quiet { @apply border border-brown/50 text-charcoal hover:bg-sand/25; }
-  .link { @apply text-rust underline underline-offset-4 decoration-1 hover:decoration-2; }
-  .field { @apply w-full border border-brown/45 bg-white/60 px-4 py-3 placeholder:text-umber/70; border-radius: 3px; }
-  .field:focus { outline: 2px solid var(--color-rust); outline-offset: 1px; }
-  .sheet { @apply bg-paper; box-shadow: 0 1px 2px #38332f26, 0 14px 34px -18px #38332f66; }
-  .hand { @apply font-hand text-umber; font-size: 1.5rem; line-height: 1.25; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 py-2.5 font-medium transition-colors disabled:opacity-50; border-radius: 999px; }
+  .btn-main { @apply bg-raspberry text-paper hover:bg-navy; }
+  .btn-quiet { @apply border-2 border-azure bg-white text-navy hover:bg-mist; }
+  .link { @apply text-raspberry underline underline-offset-4 decoration-1 hover:decoration-2; }
+  .field { @apply w-full border border-azure bg-white px-4 py-3 placeholder:text-slate; border-radius: 0.9rem; }
+  .field:focus { outline: 2px solid var(--color-raspberry); outline-offset: 1px; }
+  .sheet { @apply bg-paper; border-radius: 1.25rem; box-shadow: 0 0 0 1px #b3dcf5, 0 16px 34px -20px #3b8dc099; }
+  .sheet:has(> .airmail) { overflow: clip; }
+  .garland { height: 3.5rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='56'%3E%3Cpath d='M10 7.6h34l-17 32z' fill='%23f794b8'/%3E%3Cpath d='M63 14.2h34l-17 32z' fill='%237cc8f0'/%3E%3Cpath d='M116 17.6h34l-17 32z' fill='%23ffcf4a'/%3E%3Cpath d='M170 17.6h34l-17 32z' fill='%23f794b8'/%3E%3Cpath d='M223 14.2h34l-17 32z' fill='%237cc8f0'/%3E%3Cpath d='M276 7.6h34l-17 32z' fill='%23ffcf4a'/%3E%3Cpath d='M0 3Q160 33 320 3' fill='none' stroke='%2322304d' stroke-width='2'/%3E%3C/svg%3E") center top / 320px 56px repeat-x; }
+  .hand { @apply font-hand text-slate; font-size: 1.6rem; line-height: 1.2; }
 
   /* Ruled notepaper: the line height and the rules share one measure. */
   .ruled {
     @apply w-full bg-transparent px-1; --rule: 2.25rem; line-height: var(--rule); resize: none; overflow: hidden;
     field-sizing: content; min-height: calc(var(--rule) * 4); font-size: 1.125rem;
-    background-image: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #c5a889aa calc(var(--rule) - 1px) var(--rule));
+    background-image: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #b3dcf5 calc(var(--rule) - 1px) var(--rule));
   }
-  progress { appearance: none; border: 0; color: var(--color-rust); background: #c5a88966; }
-  progress::-webkit-progress-bar { background: #c5a88966; }
+  progress { appearance: none; border: 0; color: var(--color-raspberry); background: #d9eefb; }
+  progress::-webkit-progress-bar { background: #d9eefb; }
   progress::-webkit-progress-value { background: currentColor; }
   progress::-moz-progress-bar { background: currentColor; }
   .ruled-page { min-height: calc(var(--rule) * 12); }
   .tape::before {
     content: ""; position: absolute; top: -0.8rem; left: 50%; width: 5.5rem; height: 1.55rem;
-    transform: translateX(-50%) rotate(-2.5deg); background: #c5a889a8; clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+    transform: translateX(-50%) rotate(-2.5deg); background: #ffc4d8cc; clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
   }
   .stamp { background: radial-gradient(circle at 5px 5px, transparent 3px, var(--color-paper) 3.5px) -5px -5px / 10px 10px; padding: 7px; }
-  .airmail { background: repeating-linear-gradient(-45deg, #c58e83 0 14px, #fbf7f0 14px 24px, #a5a58d 24px 38px, #fbf7f0 38px 48px); }
+  .airmail { background: repeating-linear-gradient(-45deg, #f794b8 0 14px, #fff 14px 24px, #7cc8f0 24px 38px, #fff 38px 48px); }
 }
+
+.confetti { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .settle { animation: settle 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   @keyframes settle { from { opacity: 0; translate: 0 22px; rotate: 4deg; } }
+  .bob { animation: bob 5s ease-in-out infinite alternate; }
+  @keyframes bob { to { translate: 0 -12px; rotate: 3deg; } }
+  .confetti { animation: confetti 3.4s cubic-bezier(0.3, 0.5, 0.6, 1) both; }
+  @keyframes confetti { from { transform: translateY(-12vh); } 80% { opacity: 1; } to { transform: translate(var(--drift), 108vh) rotate(var(--spin)); opacity: 0; } }
 }

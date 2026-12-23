@@ -25,8 +25,8 @@ export function PrintBook() {
         <p className="max-w-2xl">Each person starts on a new 30 × 30 cm page. In the print window, choose “Save as PDF”, turn off headers and footers, and turn on background graphics.</p>
         <div className="flex flex-wrap items-end gap-6">
           <label>Include<select className="field mt-1" value={person} onChange={(e) => setPerson(e.target.value)}><option value="">Everyone</option>{people.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-          <fieldset className="flex flex-wrap gap-x-5"><legend className="sr-only">Sections</legend>{PARTS.map(([p, label]) => <label key={p} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-rust" checked={parts.has(p)} onChange={(e) => { const next = new Set(parts); if (e.target.checked) next.add(p); else next.delete(p); setParts(next); }} />{label}</label>)}</fieldset>
-          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-rust" checked={full} onChange={(e) => setFull(e.target.checked)} />Full-quality photographs (slower; best one person at a time)</label>
+          <fieldset className="flex flex-wrap gap-x-5"><legend className="sr-only">Sections</legend>{PARTS.map(([p, label]) => <label key={p} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-raspberry" checked={parts.has(p)} onChange={(e) => { const next = new Set(parts); if (e.target.checked) next.add(p); else next.delete(p); setParts(next); }} />{label}</label>)}</fieldset>
+          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-raspberry" checked={full} onChange={(e) => setFull(e.target.checked)} />Full-quality photographs (slower; best one person at a time)</label>
           <button className="btn btn-main" onClick={() => window.print()}>Print or save as PDF</button>
         </div>
       </div>

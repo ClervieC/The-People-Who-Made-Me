@@ -78,13 +78,13 @@ export function Dashboard() {
           {data.revealed ? <>Everything is ready for you in <Link className="link" href="/admin/memories">The Memories</Link>.</>
             : <>Contributions close at the end of {day(new Date(new Date(data.deadline).getTime() - 1000).toISOString())}. The reveal is on {formatMoment(data.revealAt, data.timezone)}. Until then you’ll see who has taken part, never what they wrote.</>}
         </p>
-        <dl className="mt-7 grid grid-cols-2 border-y border-brown/50 sm:grid-cols-4 lg:grid-cols-7">
-          {stats.map(([label, n]) => <div key={label} className="flex flex-col-reverse justify-end py-4 pr-3"><dt className="text-[0.9375rem] text-umber">{label}</dt><dd className="font-serif text-4xl font-semibold">{n}</dd></div>)}
+        <dl className="mt-7 grid grid-cols-2 border-y border-azure/50 sm:grid-cols-4 lg:grid-cols-7">
+          {stats.map(([label, n]) => <div key={label} className="flex flex-col-reverse justify-end py-4 pr-3"><dt className="text-[0.9375rem] text-slate">{label}</dt><dd className="font-display text-4xl font-semibold">{n}</dd></div>)}
         </dl>
         {data.storage ? <div className="mt-5 max-w-md">
-          <label className="block text-[0.9375rem] text-umber" htmlFor="storage">Space for photographs and voice messages: {data.storage.percent}% of {data.storage.limitGb} GB used</label>
-          <progress id="storage" className={`mt-1 h-2 w-full ${data.storage.percent >= 70 ? "text-rust" : "text-brown"}`} max={100} value={Math.min(data.storage.percent, 100)} />
-          {data.storage.percent >= 70 ? <p className="mt-2 text-rust">Upgrade the Supabase plan before it’s full, or new photographs may be refused. Then set STORAGE_LIMIT_GB in Vercel and redeploy.</p> : null}
+          <label className="block text-[0.9375rem] text-slate" htmlFor="storage">Space for photographs and voice messages: {data.storage.percent}% of {data.storage.limitGb} GB used</label>
+          <progress id="storage" className={`mt-1 h-2 w-full ${data.storage.percent >= 70 ? "text-raspberry" : "text-azure"}`} max={100} value={Math.min(data.storage.percent, 100)} />
+          {data.storage.percent >= 70 ? <p className="mt-2 text-raspberry">Upgrade the Supabase plan before it’s full, or new photographs may be refused. Then set STORAGE_LIMIT_GB in Vercel and redeploy.</p> : null}
         </div> : null}
       </section>
 
@@ -102,7 +102,7 @@ export function Dashboard() {
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-3xl">People</h2>
           <button className="btn btn-quiet" onClick={() => setEditing("new")}>Add someone</button>
-          <label className="btn btn-quiet has-focus-visible:outline-3 has-focus-visible:outline-rust">Import CSV<input type="file" accept=".csv,text/csv" className="sr-only" disabled={busy} onChange={(e) => { void importCsv(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          <label className="btn btn-quiet has-focus-visible:outline-3 has-focus-visible:outline-raspberry">Import CSV<input type="file" accept=".csv,text/csv" className="sr-only" disabled={busy} onChange={(e) => { void importCsv(e.target.files?.[0]); e.target.value = ""; }} /></label>
           {waiting.length && canSend ? (confirmAll
             ? <span className="flex flex-wrap items-center gap-3">Email {waiting.length} {waiting.length === 1 ? "person" : "people"}? <button className="btn btn-main" disabled={busy} onClick={inviteAll}>Yes, send</button><button className="link min-h-11" onClick={() => setConfirmAll(false)}>Cancel</button></span>
             : <button className="btn btn-main" disabled={busy} onClick={() => setConfirmAll(true)}>Send {waiting.length} new {waiting.length === 1 ? "invitation" : "invitations"}</button>) : null}
@@ -111,12 +111,12 @@ export function Dashboard() {
 
         {data.people.length ? (
           <table className="sheet mt-5 w-full text-left max-md:block">
-            <thead className="border-b border-sand text-[0.9375rem] text-umber max-md:sr-only"><tr>{["Name", "Invitation", "Contribution", "Letter", "Actions"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-sand/70 max-md:block">
+            <thead className="border-b border-sky text-[0.9375rem] text-slate max-md:sr-only"><tr>{["Name", "Invitation", "Contribution", "Letter", "Actions"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-sky/70 max-md:block">
               {data.people.map((p) => (
                 <tr key={p.id} className="align-top max-md:block max-md:p-4 md:[&>td]:px-4 md:[&>td]:py-3">
-                  <td className="max-w-72 max-md:block"><span className="font-medium">{p.first_name} {p.last_name}</span><span className="block break-all text-[0.9375rem] text-umber">{p.email}</span></td>
-                  <td className="max-md:block"><Mobile>Invitation: </Mobile>{!p.invited ? "Not sent" : p.opened_at ? "Opened" : "Sent"}{p.sent_at ? <span className="text-[0.9375rem] text-umber md:block"> {day(p.sent_at)}</span> : null}</td>
+                  <td className="max-w-72 max-md:block"><span className="font-medium">{p.first_name} {p.last_name}</span><span className="block break-all text-[0.9375rem] text-slate">{p.email}</span></td>
+                  <td className="max-md:block"><Mobile>Invitation: </Mobile>{!p.invited ? "Not sent" : p.opened_at ? "Opened" : "Sent"}{p.sent_at ? <span className="text-[0.9375rem] text-slate md:block"> {day(p.sent_at)}</span> : null}</td>
                   <td className="max-md:block"><Mobile>Contribution: </Mobile>{progressOf(p)}</td>
                   <td className="max-md:block"><Mobile>Letter: </Mobile>{letterOf(p)}</td>
                   <td className="max-md:block"><div className="flex flex-wrap gap-x-4 text-[0.9375rem]">
@@ -134,7 +134,7 @@ export function Dashboard() {
   );
 }
 
-const Mobile = ({ children }: { children: React.ReactNode }) => <span className="text-umber md:hidden">{children}</span>;
+const Mobile = ({ children }: { children: React.ReactNode }) => <span className="text-slate md:hidden">{children}</span>;
 
 function PersonForm({ person, onClose, run }: { person: Person | null; onClose: () => void; run: (w: () => Promise<string>) => Promise<void> }) {
   const [v, setV] = useState<PersonInput>({ first_name: person?.first_name ?? "", last_name: person?.last_name ?? "", email: person?.email ?? "", language: person?.language ?? "en" });

@@ -74,7 +74,7 @@ export function ThanksPage() {
       {!people.length ? <p className="sheet p-8">Nobody took part, so there’s nobody to thank yet.</p> : <>
         <section className="space-y-6">
           <p>These are filled in for each person: <code>{"{{first_name}} {{my_name}}"}</code></p>
-          {languages.map((l) => <fieldset key={l} className="space-y-3" disabled={busy}><legend className="font-serif text-3xl font-semibold">{l === "en" ? "English" : "French"}</legend>
+          {languages.map((l) => <fieldset key={l} className="space-y-3" disabled={busy}><legend className="font-display text-3xl font-semibold">{l === "en" ? "English" : "French"}</legend>
             <label className="block">Subject<input className="field mt-1" maxLength={200} value={text[l].subject} onChange={(e) => write(l, { subject: e.target.value })} /></label>
             <label className="block">Message<textarea className="field mt-1" rows={10} value={text[l].message} onChange={(e) => write(l, { message: e.target.value })} /></label>
             <button className="btn btn-quiet" onClick={() => run(async () => `Test sent to ${(await send(l)).to}.`)}>Send me a test in {l === "en" ? "English" : "French"}</button></fieldset>)}
@@ -85,15 +85,15 @@ export function ThanksPage() {
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
           {photo ? <img src={photo.url} alt="The photograph that will be sent" className="max-h-72 border-8 border-white shadow-md" /> : null}
           <div className="flex flex-wrap items-center gap-5">
-            <label className="btn btn-quiet has-focus-visible:outline-3 has-focus-visible:outline-rust">{photo ? "Change it" : "Choose a photograph"}<input type="file" accept="image/jpeg,image/png,image/heic,image/heif,.heic" className="sr-only" disabled={busy} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} /></label>
+            <label className="btn btn-quiet has-focus-visible:outline-3 has-focus-visible:outline-raspberry">{photo ? "Change it" : "Choose a photograph"}<input type="file" accept="image/jpeg,image/png,image/heic,image/heif,.heic" className="sr-only" disabled={busy} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} /></label>
             {photo ? <button className="link min-h-11" disabled={busy} onClick={() => { URL.revokeObjectURL(photo.url); setPhoto(null); }}>Remove</button> : null}
           </div>
         </section>
         <section className="space-y-4">
           <h2 className="text-3xl">Who gets it</h2>
-          <ul className="grid gap-x-8 border-y border-sand py-2 sm:grid-cols-2">{people.map((p) => <li key={p.id}><label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" className="size-5 accent-rust" disabled={busy || !!p.sent_at} checked={!!p.sent_at || !skip.has(p.id)} onChange={(e) => { const next = new Set(skip); if (e.target.checked) next.delete(p.id); else next.add(p.id); setSkip(next); setConfirming(false); }} />
-            <span>{p.first_name} {p.last_name} {p.sent_at ? <span className="text-umber">sent {formatDay(p.sent_at, "Europe/Paris")}</span> : null}</span></label></li>)}</ul>
+          <ul className="grid gap-x-8 border-y border-sky py-2 sm:grid-cols-2">{people.map((p) => <li key={p.id}><label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" className="size-5 accent-raspberry" disabled={busy || !!p.sent_at} checked={!!p.sent_at || !skip.has(p.id)} onChange={(e) => { const next = new Set(skip); if (e.target.checked) next.delete(p.id); else next.add(p.id); setSkip(next); setConfirming(false); }} />
+            <span>{p.first_name} {p.last_name} {p.sent_at ? <span className="text-slate">sent {formatDay(p.sent_at, "Europe/Paris")}</span> : null}</span></label></li>)}</ul>
           {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
           {waiting.length ? (confirming
             ? <span className="flex flex-wrap items-center gap-3">Email {waiting.length} {waiting.length === 1 ? "person" : "people"}{photo ? "" : ", without a photograph"}? <button className="btn btn-main" disabled={busy} onClick={sendAll}>Yes, send</button><button className="link min-h-11" onClick={() => setConfirming(false)}>Cancel</button></span>

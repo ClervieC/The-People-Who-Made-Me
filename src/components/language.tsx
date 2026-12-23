@@ -35,7 +35,7 @@ export function LanguageSwitch() {
     <div role="group" aria-label="Language / Langue" className="flex text-[0.9375rem]">
       {(["en", "fr"] as const).map((l) => (
         <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLanguage(l)}
-          className={`min-h-11 px-3 ${lang === l ? "font-semibold underline decoration-terracotta decoration-2 underline-offset-8" : "text-umber hover:text-charcoal"}`}>
+          className={`min-h-11 px-3 ${lang === l ? "font-semibold underline decoration-pink decoration-2 underline-offset-8" : "text-slate hover:text-navy"}`}>
           {l === "en" ? "English" : "Français"}
         </button>
       ))}

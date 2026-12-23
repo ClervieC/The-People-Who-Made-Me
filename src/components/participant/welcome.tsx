@@ -79,7 +79,7 @@ export function Welcome() {
             <div className="mt-5"><Notice tone="error">{missing
               ? L("Open the link in your invitation email. If you copied it, make sure you copied all of it.", "Ouvre le lien de ton e-mail d’invitation. Si tu l’as copié, vérifie qu’il est complet.")
               : explain(error, L)}</Notice></div>
-            <div className="mt-8 border-t border-sand pt-6"><ReturnForm /></div>
+            <div className="mt-8 border-t border-sky pt-6"><ReturnForm /></div>
           </div>
         ) : !invitation ? (
           <div className="sheet mx-auto min-h-96 max-w-3xl p-10" role="status">{L("Opening your invitation…", "Ouverture de ton invitation…")}</div>
@@ -106,13 +106,13 @@ export function Welcome() {
                   </div>
                 )}
               </div>
-              <div className="space-y-6 border-sand md:border-l md:pl-10">
+              <div className="space-y-6 border-sky md:border-l md:pl-10">
                 <div className="flex items-start justify-between"><Postmark className="w-36" /><Stamp className="w-16" /></div>
                 <form onSubmit={enter} className="space-y-3">
                   <label htmlFor="email" className="block font-medium">{L("Confirm your email to open your page", "Confirme ton e-mail pour ouvrir ta page")}</label>
-                  <p id="email-hint" className="text-[0.9375rem] text-umber">{L("The one that starts with", "Celui qui commence par")} {invitation.emailHint}</p>
+                  <p id="email-hint" className="text-[0.9375rem] text-slate">{L("The one that starts with", "Celui qui commence par")} {invitation.emailHint}</p>
                   <input id="email" className="field" type="email" autoComplete="email" required value={email} aria-describedby="email-hint" onChange={(e) => setEmail(e.target.value)} />
-                  <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]"><input type="checkbox" className="size-5 shrink-0 accent-rust" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{L("Next time, let me in with just my email on this device", "La prochaine fois, mon e-mail suffira sur cet appareil")}</label>
+                  <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]"><input type="checkbox" className="size-5 shrink-0 accent-raspberry" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{L("Next time, let me in with just my email on this device", "La prochaine fois, mon e-mail suffira sur cet appareil")}</label>
                   {formError ? <Notice tone="error">{explain(formError, L)}</Notice> : null}
                   <button className="btn btn-main w-full" disabled={busy}>{invitation.started ? L("Return to my page", "Revenir à ma page") : L("Start my page", "Commencer ma page")}</button>
                 </form>

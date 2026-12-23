@@ -89,7 +89,7 @@ function SetupVault({ token, self }: { token: string; self: boolean }) {
           <section><h2 className="text-3xl">{L("1. Save the recovery file", "1. Enregistre le fichier de secours")}</h2>
             <p className="my-3">{L("It’s the only spare key. Without it, a lost link can’t be replaced.", "C’est le seul double de la clé. Sans lui, un lien perdu ne peut pas être remplacé.")}</p>
             <button className="btn btn-quiet" onClick={makeFile}>{L("Download the recovery file", "Télécharger le fichier de secours")}</button>
-            {keys ? <label className="mt-4 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-rust" checked={saved} onChange={(e) => setSaved(e.target.checked)} />{L("I’ve found the file and stored it safely", "J’ai retrouvé le fichier et je l’ai mis en lieu sûr")}</label> : null}
+            {keys ? <label className="mt-4 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-raspberry" checked={saved} onChange={(e) => setSaved(e.target.checked)} />{L("I’ve found the file and stored it safely", "J’ai retrouvé le fichier et je l’ai mis en lieu sûr")}</label> : null}
           </section>
           <section><h2 className="text-3xl">{L("2. Lock the vault", "2. Verrouille le coffre")}</h2>
             <button className="btn btn-main mt-3" disabled={!keys || !saved || busy} onClick={lock}>{busy ? L("Locking…", "Verrouillage…") : L("Lock until the reveal", "Verrouiller jusqu’à la découverte")}</button></section>
@@ -182,11 +182,11 @@ function UseVault() {
             <>
               <section><h2 className="text-3xl">{L("Replace a lost link", "Remplacer un lien perdu")}</h2>
                 <p className="my-3">{L(`Send the new link straight to that person, and don’t open it: it leads to their page. The old link stops working.`, `Envoie le nouveau lien directement à la personne, sans l’ouvrir : il mène à sa page. L’ancien lien ne fonctionnera plus.`)}</p>
-                {newLink ? <div className="mb-4 border border-sand bg-white/60 p-4"><p className="font-medium">{L("New link for", "Nouveau lien pour")} {newLink.person.first_name} ({newLink.person.email})</p>
+                {newLink ? <div className="mb-4 border border-sky bg-white/60 p-4"><p className="font-medium">{L("New link for", "Nouveau lien pour")} {newLink.person.first_name} ({newLink.person.email})</p>
                   <input readOnly className="field mt-2" value={newLink.url} aria-label={L("New link", "Nouveau lien")} onFocus={(e) => e.target.select()} />
                   <button className="link min-h-11" onClick={() => navigator.clipboard.writeText(newLink.url)}>{L("Copy", "Copier")}</button></div> : null}
-                {people.length ? <ul className="divide-y divide-sand border-y border-sand">{people.map((p) => <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span className="min-w-0 break-words">{p.first_name} {p.last_name}<br /><span className="text-[0.9375rem] text-umber">{p.email}</span></span>
-                  <button className="link min-h-11" disabled={busy} onClick={() => reissue(p)}>{L("Create a new link", "Créer un nouveau lien")}</button></li>)}</ul> : <p className="text-umber">{L("Nobody has started writing yet.", "Personne n’a encore commencé à écrire.")}</p>}
+                {people.length ? <ul className="divide-y divide-sky border-y border-sky">{people.map((p) => <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span className="min-w-0 break-words">{p.first_name} {p.last_name}<br /><span className="text-[0.9375rem] text-slate">{p.email}</span></span>
+                  <button className="link min-h-11" disabled={busy} onClick={() => reissue(p)}>{L("Create a new link", "Créer un nouveau lien")}</button></li>)}</ul> : <p className="text-slate">{L("Nobody has started writing yet.", "Personne n’a encore commencé à écrire.")}</p>}
               </section>
               <section><h2 className="text-3xl">{L("Change the reveal date", "Changer la date de découverte")}</h2>
                 <label className="mt-3 block">{L("New date and time", "Nouvelle date et heure")} ({session.timezone})<input type="datetime-local" className="field mt-2" value={date} onChange={(e) => setDate(e.target.value)} /></label>

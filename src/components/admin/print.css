@@ -4,26 +4,26 @@
 .book { overflow-x: auto; }
 .book-page {
   box-sizing: border-box; width: 300mm; min-height: 300mm; margin: 0 auto 10mm; padding: 26mm 28mm;
-  background: #fbf7f0; color: #38332f; box-shadow: 0 2mm 8mm #38332f40; break-after: page;
+  background: #fff; color: #22304d; box-shadow: 0 2mm 8mm #3b8dc040; break-after: page;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
   print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
 .book article:last-child > .book-page:last-child { break-after: auto; }
 .book-page h3 { font-size: 34pt; }
-.book-by { margin: 2mm 0 12mm; color: #6b5140; }
+.book-by { margin: 2mm 0 12mm; color: #4c5d7d; }
 .book-answer { margin-bottom: 11mm; }
-.book-answer h4 { font-size: 11pt; color: #6b5140; margin-bottom: 2mm; break-after: avoid; }
+.book-answer h4 { font-size: 11pt; color: #4c5d7d; margin-bottom: 2mm; break-after: avoid; }
 .book-answer p { font-family: var(--font-cormorant), Georgia, serif; font-size: 17pt; font-weight: 500; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; orphans: 3; widows: 3; }
 .book-opener { display: flex; flex-direction: column; justify-content: center; gap: 5mm; font-size: 15pt; }
 .book-opener h2 { font-size: 64pt; overflow-wrap: anywhere; }
-.book-words { margin-top: 12mm; font-family: var(--font-cormorant), Georgia, serif; font-size: 28pt; font-style: italic; color: #8f4a3b; }
+.book-words { margin-top: 12mm; font-family: var(--font-cormorant), Georgia, serif; font-size: 28pt; font-style: italic; color: #c22468; }
 .book-photos { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10mm; height: 300mm; }
 .book-photos[data-count="1"] { grid-template: 1fr / 1fr; }
 .book-photos[data-count="2"] { grid-template: 1fr 1fr / 1fr; }
 .book-photos figure { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.book-photos img { min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border: 3mm solid #fff; box-shadow: 0 0.5mm 2mm #38332f55; }
+.book-photos img { min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border: 3mm solid #fff; box-shadow: 0 0.5mm 2mm #22304d55; }
 .book-photos figcaption { padding-top: 3mm; font-family: var(--font-hand-face), cursive; font-size: 18pt; text-align: center; }
-.book-pocket { height: 215mm; border: 0.4mm dashed #8d6e55; display: grid; place-items: center; color: #6b5140; }
+.book-pocket { height: 215mm; border: 0.4mm dashed #3b8dc0; display: grid; place-items: center; color: #4c5d7d; }
 
 @media print {
   html, body { background: none; }
