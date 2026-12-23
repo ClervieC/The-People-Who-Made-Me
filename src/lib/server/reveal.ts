@@ -26,7 +26,7 @@ export async function releasedKey(): Promise<string> {
     throw new ApiError(
       503,
       "TIME_LOCK_UNAVAILABLE",
-      "The time lock hasn't opened yet. Try again in a minute. If it keeps failing, your keeper can release the vault with their recovery file.",
+      "The time lock hasn't opened yet. Try again in a minute. If it keeps failing, open the vault at /keeper with the recovery file.",
     );
   }
   return release(key);

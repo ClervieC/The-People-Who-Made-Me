@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "backup": "node --env-file=.env.vercel scripts/backup.mjs",
+    "restore": "node --env-file=.env.vercel scripts/restore.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

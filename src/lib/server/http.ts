@@ -17,7 +17,7 @@ const DB_ERRORS: Record<string, [number, string]> = {
   NOT_REVEALED: [403, "The memories are still sealed until the reveal date."],
   VAULT_IN_USE: [409, "Contributions are already sealed to this vault, so it can't be replaced."],
   ALREADY_REVEALED: [409, "The memories have already been revealed."],
-  BEFORE_TIME_LOCK: [409, "The vault is time-locked until a later date. Only your keeper can bring the reveal forward."],
+  BEFORE_TIME_LOCK: [409, "The vault is time-locked until a later date. To bring the reveal forward, open /keeper with the recovery file."],
 };
 
 /** Wraps a route: same-origin check, uniform errors, never cached. */

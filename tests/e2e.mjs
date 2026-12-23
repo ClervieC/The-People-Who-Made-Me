@@ -90,8 +90,8 @@ try {
   check("invitations wait for the vault", (await call(admin, "admin/invite", "POST", { id: (await sql`select id from participants limit 1`)[0].id })).status === 409);
 
   await admin.goto(`${URL_}/admin/settings`);
-  await button(admin, "Create the keeper’s link").click();
-  const keeperLink = await admin.getByLabel("Keeper’s link").inputValue();
+  await button(admin, "Or let someone else hold the recovery file").click();
+  const keeperLink = await admin.getByLabel("Vault link").inputValue();
   await shot(admin, "admin-settings");
   const keeper = await visitor();
   await keeper.goto(keeperLink);

@@ -14,19 +14,21 @@ type Person = { id: string; first_name: string; last_name: string; email: string
 export function Keeper() {
   const { L } = useLanguage();
   const [token, setToken] = useState<string | null>(null);
-  useEffect(() => { queueMicrotask(() => setToken(location.hash.slice(1))); }, []);
+  const [self, setSelf] = useState(false);
+  useEffect(() => { queueMicrotask(() => { setToken(location.hash.slice(1)); setSelf(location.search === "?me"); }); }, []);
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 sm:px-8">
       <header className="flex items-center justify-between py-4"><span className="whitespace-nowrap font-serif text-[1.05rem] font-semibold sm:text-xl">The People Who Made Me</span><LanguageSwitch /></header>
       <main className="sheet p-6 sm:p-12">
-        <p className="hand">{L("For the keeper of the secret", "Pour la personne qui garde le secret")}</p>
-        {token === null ? null : token ? <SetupVault token={token} /> : <UseVault />}
+        <p className="hand">{L("Where the secret is kept", "Là où le secret est gardé")}</p>
+        {token === null ? null : token ? <SetupVault token={token} self={self} /> : <UseVault />}
       </main>
     </div>
   );
 }
 
-function SetupVault({ token }: { token: string }) {
+/** `self`: the owner is making the vault without a separate keeper. */
+function SetupVault({ token, self }: { token: string; self: boolean }) {
   const { lang, L } = useLanguage();
   const [setup, setSetup] = useState<Setup | null>(null);
   const [keys, setKeys] = useState<RecoveryFile | null>(null);
@@ -67,8 +69,9 @@ function SetupVault({ token }: { token: string }) {
     return (
       <div className="space-y-4"><h1 className="mt-2 text-5xl">{L("The vault is locked.", "Le coffre est verrouillé.")}</h1>
         <p>{L(`Thank you. It will open by itself on ${formatMoment(setup!.revealAt, setup!.timezone, lang)}.`, `Merci. Il s’ouvrira tout seul le ${formatMoment(setup!.revealAt, setup!.timezone, lang)}.`)}</p>
-        <p><strong>{L("Keep the recovery file somewhere safe, with a second copy.", "Garde le fichier de secours en lieu sûr, avec une deuxième copie.")}</strong> {L(`Please never give it to ${setup!.ownerName} before the reveal.`, `Ne le donne jamais à ${setup!.ownerName} avant la découverte.`)}</p>
-        <p>{L("You’ll only need it if someone loses their link, if the date must come forward, or if the automatic opening fails. In that case, come back to this address and open the file.", "Tu n’en auras besoin que si quelqu’un perd son lien, si la date doit être avancée ou si l’ouverture automatique échoue. Dans ce cas, reviens à cette adresse et ouvre le fichier.")}</p></div>
+        <p><strong>{L("Keep the recovery file somewhere safe, with a second copy.", "Garde le fichier de secours en lieu sûr, avec une deuxième copie.")}</strong> {self ? L("It can open everything early, so put it out of reach and forget about it.", "Il permet de tout ouvrir en avance : range-le hors de portée et oublie-le.") : L(`Please never give it to ${setup!.ownerName} before the reveal.`, `Ne le donne jamais à ${setup!.ownerName} avant la découverte.`)}</p>
+        <p>{L("You’ll only need it if someone loses their link, if the date must come forward, or if the automatic opening fails. In that case, come back to this address and open the file.", "Tu n’en auras besoin que si quelqu’un perd son lien, si la date doit être avancée ou si l’ouverture automatique échoue. Dans ce cas, reviens à cette adresse et ouvre le fichier.")}</p>
+        {self ? <a className="btn btn-main" href="/admin">{L("Back to my guests", "Retour à mes invités")}</a> : null}</div>
     );
   }
   return (
@@ -77,8 +80,10 @@ function SetupVault({ token }: { token: string }) {
       {error ? <Notice tone="error">{error}</Notice> : null}
       {setup ? (
         <>
+          {self ? <p>{L(`The vault keeps every contribution sealed until ${formatMoment(setup.revealAt, setup.timezone, lang)}, then opens by itself. That date can be moved later at any time; bringing it forward needs the recovery file.`, `Le coffre garde toutes les contributions scellées jusqu’au ${formatMoment(setup.revealAt, setup.timezone, lang)}, puis s’ouvre tout seul. Tu pourras toujours repousser cette date ; pour l’avancer, il faudra le fichier de secours.`)}</p> : <>
           <p>{L(`${setup.ownerName} is making a birthday book from messages that must stay secret until ${formatMoment(setup.revealAt, setup.timezone, lang)}. You’ve been trusted to create the key that keeps them sealed.`, `${setup.ownerName} prépare un livre d’anniversaire avec des messages qui doivent rester secrets jusqu’au ${formatMoment(setup.revealAt, setup.timezone, lang)}. C’est à toi que revient la clé qui les garde scellés.`)}</p>
           <p>{L(`This takes two minutes. Please do it on your own device, without ${setup.ownerName} watching.`, `Cela prend deux minutes. Fais-le sur ton propre appareil, loin du regard de ${setup.ownerName}.`)}</p>
+          </>}
           {setup.replacing ? <Notice>{L("A vault already exists. Continuing replaces it, and the old recovery file will stop working.", "Un coffre existe déjà. Continuer le remplace, et l’ancien fichier de secours ne fonctionnera plus.")}</Notice> : null}
           <section><h2 className="text-3xl">{L("1. Save the recovery file", "1. Enregistre le fichier de secours")}</h2>
             <p className="my-3">{L("It’s the only spare key. Without it, a lost link can’t be replaced.", "C’est le seul double de la clé. Sans lui, un lien perdu ne peut pas être remplacé.")}</p>
@@ -175,7 +180,7 @@ function UseVault() {
           {!session.revealPassed ? (
             <>
               <section><h2 className="text-3xl">{L("Replace a lost link", "Remplacer un lien perdu")}</h2>
-                <p className="my-3">{L(`Send the new link yourself, directly to that person. Don’t send it through ${session.ownerName}: whoever has the link can read the page. The old link stops working.`, `Envoie toi-même le nouveau lien à la personne, sans passer par ${session.ownerName} : le lien permet de lire la page. L’ancien lien ne fonctionnera plus.`)}</p>
+                <p className="my-3">{L(`Send the new link straight to that person, and don’t open it: it leads to their page. The old link stops working.`, `Envoie le nouveau lien directement à la personne, sans l’ouvrir : il mène à sa page. L’ancien lien ne fonctionnera plus.`)}</p>
                 {newLink ? <div className="mb-4 border border-sand bg-white/60 p-4"><p className="font-medium">{L("New link for", "Nouveau lien pour")} {newLink.person.first_name} ({newLink.person.email})</p>
                   <input readOnly className="field mt-2" value={newLink.url} aria-label={L("New link", "Nouveau lien")} onFocus={(e) => e.target.select()} />
                   <button className="link min-h-11" onClick={() => navigator.clipboard.writeText(newLink.url)}>{L("Copy", "Copier")}</button></div> : null}

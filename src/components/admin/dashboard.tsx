@@ -86,7 +86,7 @@ export function Dashboard() {
       {!data.vaultReady || !data.emailReady || !data.addressReady ? (
         <Notice><strong>Before you invite anyone</strong>
           <ul className="mt-1 list-disc pl-5">
-            {!data.vaultReady ? <li>Your keeper needs to create the vault. <Link className="link" href="/admin/settings">Get their link in Settings</Link></li> : null}
+            {!data.vaultReady ? <li>Create the vault that seals everything. <Link className="link" href="/admin/settings">Open Settings</Link></li> : null}
             {!data.emailReady ? <li>Email isn’t set up. Add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel, then redeploy.</li> : null}
             {!data.addressReady ? <li>Your postal address is missing. Add POSTAL_ADDRESS on the server.</li> : null}
           </ul></Notice>

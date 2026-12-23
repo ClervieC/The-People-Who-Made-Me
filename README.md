@@ -6,7 +6,7 @@ A private website where 30–50 people each add memories, messages and photograp
 
 - **Participants** open a personal link. No account or password. English and French.
 - **The owner** signs in at `/admin` and sees names and progress, never content.
-- **The keeper**, one trusted person, creates the vault at `/keeper` and holds the only spare key.
+- **The vault** seals everything until the reveal. The owner creates it and puts its recovery file away, or asks a trusted person to hold it.
 
 ## How the secret is kept
 
@@ -15,7 +15,7 @@ Everything is encrypted in the participant's browser. The server, database, phot
 1. Each participant gets a random AES-256 key. It encrypts their answers and photographs.
 2. That key is stored **locked with a secret from their personal link**, so they can come back and edit. The secret sits after the `#` in the link, a part browsers never send to servers. The database stores only a hash of a separate login code derived from it.
 3. The key is also stored **sealed to the vault's public key**, for the reveal.
-4. The vault's private key is made in the keeper's browser and **time-locked with [drand](https://docs.drand.love)**. It can't be opened until that public network, run by independent organisations, publishes the value for the reveal date.
+4. The vault's private key is made in a browser, never on the server, and **time-locked with [drand](https://docs.drand.love)**. It can't be opened until that public network, run by independent organisations, publishes the value for the reveal date.
 
 Once the date passes, a small job on the server opens the vault, independently of the dashboard. The memories are then decrypted in the owner's browser.
 
@@ -24,10 +24,10 @@ The deadline and reveal date are also enforced by database triggers using the da
 ### What this does not protect against
 
 - **Changing the code.** Whoever runs the server could deploy a modified version that spies on *future* visits. It still couldn't open what is already stored.
-- **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by the keeper avoids this: leave the Gmail variables empty and set the Resend ones.
-- **Holding the recovery file.** Whoever has it, plus the database, can read everything. The owner must not run the vault setup personally.
+- **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by someone else avoids this: leave the Gmail variables empty and set the Resend ones.
+- **Holding the recovery file.** Whoever has it, plus the database, can read everything. If the owner holds it, the secret rests on not using it.
 - **Opening an envelope.** Paper letters rely on the "Please do not open" note.
-- **drand itself.** If enough of its operators colluded, or future computers broke its cryptography, the lock could open early. If the network disappeared, the keeper's file opens the vault instead.
+- **drand itself.** If enough of its operators colluded, or future computers broke its cryptography, the lock could open early. If the network disappeared, the recovery file opens the vault instead.
 - **Metadata.** The database shows who wrote, when, how many photographs they have and their approximate file sizes. The dashboard doesn't show photo counts.
 
 ## Before inviting anyone
@@ -40,7 +40,7 @@ The site runs at https://the-people-who-made-me.vercel.app, on Vercel and Supaba
    ```
 2. **Set up email.** Turn on 2-step verification for your Google account, create an [app password](https://myaccount.google.com/apppasswords), and add it to Vercel as `GMAIL_APP_PASSWORD` (Production), next to `GMAIL_USER`. Then redeploy.
 3. **Choose the reveal date** in Settings. It starts at 1 December 2027, 09:00 (Paris), the morning after the deadline, to leave time for the collages.
-4. **Create the keeper's link** in Settings and send it to them. They download the recovery file and lock the vault. Don't open that link yourself.
+4. **Create the vault** in Settings. Download the recovery file, put it somewhere safe with a second copy, and lock the vault. The file can open everything early, so leave it alone unless you need it. If you'd rather not hold it, Settings can create a one-time link for someone else to do this step.
 5. **Add people** by hand or by CSV, then send the invitations.
 
 `.env.vercel` holds the project's secrets. Git ignores it. Keep it private and don't lose it.
@@ -52,12 +52,12 @@ CSV columns: `first_name`, `email`, and optionally `last_name` and `language` (`
 | Situation | What to do |
 |---|---|
 | Someone lost their link, nothing written yet | **Resend** in the dashboard. The old link stops working. |
-| Someone lost their link after starting | The keeper opens `/keeper` with the recovery file, creates a new link and sends it to that person directly. |
+| Someone lost their link after starting | Open `/keeper` with the recovery file, create a new link and send it to that person without opening it. |
 | Nudge someone who has started | **Remind**. The email points to their original invitation and contains no link. |
-| Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until the keeper sets the new one at `/keeper`. |
-| Reveal earlier | Only the keeper can, at `/keeper`. |
+| Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until you set the new one at `/keeper`. |
+| Reveal earlier | At `/keeper`, with the recovery file. |
 | A letter arrives | **Letter arrived**, and leave it sealed. |
-| The vault doesn't open on the day | Wait a few minutes. If it still fails, the keeper opens it by hand at `/keeper`. |
+| The vault doesn't open on the day | Wait a few minutes. If it still fails, open it by hand at `/keeper` with the recovery file. |
 
 After the reveal, **The Memories** and **Export & print** appear in the menu: ZIP archive, CSV, JSON, original photographs and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them.
 
@@ -65,13 +65,23 @@ Photographs are kept as sent when they are at most 3600 px and 6 MB. Larger ones
 
 ## Backups
 
-**There is no backup yet for the Vercel and Supabase Cloud version.** The scripts below only work with the Docker setup:
+From the project folder:
 
 ```bash
-deploy/backup.sh user@server
+npm run backup
 ```
 
-To restore on a new server: copy the project, save `server.env` as `deploy/.env`, run `./deploy.sh`, then `./restore.sh database.dump photos.tar.gz`. It refuses to run over existing contributions.
+This saves the database and photographs to `~/memory-book-backups`. Contents stay encrypted, and photographs already saved aren't downloaded again. Names, emails and participation statuses are readable, so keep the folder private. Run it every week or so once people start writing, and once more just after the deadline.
+
+To put back whatever is missing, without changing what's there:
+
+```bash
+npm run restore -- ~/memory-book-backups/database-<date>.json
+```
+
+On a brand-new Supabase project, apply the database first, restore, then create the administrator again.
+
+With the Docker setup, use `deploy/backup.sh user@server` instead. To restore on a new server: copy the project, save `server.env` as `deploy/.env`, run `./deploy.sh`, then `./restore.sh database.dump photos.tar.gz`. It refuses to run over existing contributions.
 
 ## Running it on your own server instead
 

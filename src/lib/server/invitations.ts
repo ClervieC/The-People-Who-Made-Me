@@ -14,7 +14,7 @@ import type { Participant } from "./session";
 export async function invite(participantId: string): Promise<"invited" | "reminded"> {
   const settings = await getSettings();
   if (settings.deadline_passed) throw new ApiError(423, "DEADLINE_PASSED", "The deadline has passed.");
-  if (!(await getVault())) throw new ApiError(409, "NO_VAULT", "Your keeper needs to create the vault before invitations can go out.");
+  if (!(await getVault())) throw new ApiError(409, "NO_VAULT", "Create the vault in Settings before sending invitations.");
 
   const [person] = await db()<Participant[]>`select * from public.participants where id = ${participantId}`;
   if (!person) throw new ApiError(404, "NOT_FOUND", "This participant no longer exists.");

@@ -36,10 +36,15 @@ export function SettingsForm() {
       <section className="space-y-4">
         <h2 className="text-3xl">The vault</h2>
         {vault ? (
-          <p>{vault.released ? "The vault has been opened." : <>Time-locked until <strong>{formatMoment(vault.unlockAt, v.timezone)}</strong>. Nobody can open it sooner, and you can only move the reveal later. Your keeper can bring it forward at <code>/keeper</code>.</>} <span className="text-umber">Vault ID {vault.fingerprint}</span></p>
-        ) : <p>Set your reveal date below and save it. Then create a link for someone you trust: your keeper makes the key on their own device, so you never hold it.</p>}
-        {!vault?.released ? <button className="btn btn-quiet" disabled={busy} onClick={() => run(async () => { setLink((await api<{ url: string }>("admin/keeper-link", "POST", {})).url); return "Send this link to your keeper. It works once. Don’t open it yourself: that would put the key in your hands."; })}>{vault ? "Replace the vault with a new keeper link" : "Create the keeper’s link"}</button> : null}
-        {link ? <input readOnly className="field" aria-label="Keeper’s link" value={link} onFocus={(e) => e.target.select()} /> : null}
+          <p>{vault.released ? "The vault has been opened." : <>Time-locked until <strong>{formatMoment(vault.unlockAt, v.timezone)}</strong>. Nobody can open it sooner, and you can move the reveal later below. To bring it forward or replace a lost link, open <a className="link" href="/keeper">the vault page</a> with the recovery file.</>} <span className="text-umber">Vault ID {vault.fingerprint}</span></p>
+        ) : <p>The vault seals every contribution and opens by itself on your reveal date. Check that date below and save it first, then create the vault. You’ll download a recovery file to put away safely.</p>}
+        {!vault ? <button className="btn btn-main" disabled={busy} onClick={() => run(async () => {
+          const url = new URL((await api<{ url: string }>("admin/keeper-link", "POST", {})).url);
+          location.assign(`/keeper?me${url.hash}`);
+          return "Opening the vault…";
+        })}>Create the vault</button> : null}
+        {!vault?.released ? <p><button className="link min-h-11" disabled={busy} onClick={() => run(async () => { setLink((await api<{ url: string }>("admin/keeper-link", "POST", {})).url); return "This link works once. Send it to the person who will hold the recovery file for you."; })}>{vault ? "Replace the vault (only before anyone writes)" : "Or let someone else hold the recovery file"}</button></p> : null}
+        {link ? <input readOnly className="field" aria-label="Vault link" value={link} onFocus={(e) => e.target.select()} /> : null}
       </section>
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
       <form className="space-y-10" onSubmit={(e) => { e.preventDefault(); void run(async () => {
