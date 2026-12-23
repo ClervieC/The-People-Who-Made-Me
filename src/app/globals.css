@@ -67,7 +67,21 @@
 
 .confetti { opacity: 0; }
 
+html:has(dialog[open]) { overflow: hidden; }
+
+/* The envelopes on the reveal day: the flap folds up, then the letter slides out. */
+.flap, .flap-front { transform-origin: 150px 90px; }
+.flap { transform: scaleY(0); }
+.envelope-open .flap { transform: scaleY(-0.86); }
+.envelope-open .flap-front { transform: scaleY(0); }
+.envelope-open .seal { opacity: 0; }
+.envelope-open .letter { transform: translateY(-72px); }
+
 @media (prefers-reduced-motion: no-preference) {
+  .flap-front { transition: transform 0.3s ease-in 0.15s; }
+  .flap { transition: transform 0.3s ease-out 0.45s; }
+  .letter { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s; }
+  .seal { transition: opacity 0.15s; }
   .settle { animation: settle 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   @keyframes settle { from { opacity: 0; translate: 0 22px; rotate: 4deg; } }
   .pop { animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both; }

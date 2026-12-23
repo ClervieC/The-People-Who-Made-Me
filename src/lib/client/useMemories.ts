@@ -8,7 +8,7 @@ import { audioBlob } from "./audio";
 type Row = {
   id: string; first_name: string; last_name: string; email: string; language: string;
   ciphertext: string | null; sealed_key: string | null; started_at: string | null; updated_at: string | null; submitted_at: string | null;
-  letter_choice: string | null; letter_status: string | null; delivered_at: string | null; transcript: string | null; photo_ids: string[]; voice_id: string | null;
+  letter_choice: string | null; letter_status: string | null; delivered_at: string | null; transcript: string | null; photo_ids: string[]; voice_id: string | null; unsealed_at: string | null;
 };
 export type Memory = Omit<Row, "ciphertext" | "sealed_key" | "photo_ids"> & { name: string; answers: Answers | null; key: CryptoKey | null; damaged: boolean };
 export type Memories = { people: Memory[]; timezone: string; ownerName: string };
@@ -32,6 +32,13 @@ async function load(): Promise<Memories> {
     }
   }));
   return { people, timezone: data.timezone, ownerName: data.ownerName };
+}
+
+/** Remembered on the server, and here too so that leaving the page and coming back agrees. */
+export async function markOpened(m: Memory) {
+  if (m.unsealed_at) return;
+  m.unsealed_at = new Date().toISOString();
+  await api("admin/memories/open", "POST", { id: m.id });
 }
 
 export function forgetMemories() { cache = null; }

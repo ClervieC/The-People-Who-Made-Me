@@ -64,6 +64,8 @@ CSV columns: `first_name`, and optionally `last_name`, `email` and `language` (`
 | A letter arrives | **Letter arrived**, and leave it sealed. |
 | The vault doesn't open on the day | Wait a few minutes. If it still fails, open it by hand at `/keeper` with the recovery file. |
 
+**Worth a nudge** in the dashboard lists people who have been quiet for three days, with a message ready for WhatsApp or SMS. It carries no link, so the one they have keeps working. Someone you nudge leaves the list for a week.
+
 ### Automatic reminders
 
 Sent in the morning (Paris time) from your Gmail, once per person:
@@ -75,7 +77,9 @@ Sent in the morning (Paris time) from your Gmail, once per person:
 
 People who haven't written anything get a new link in the June and November emails, unless you invited them by WhatsApp or SMS: their first link keeps working. Anyone invited less than two days before is skipped. Settings shows how many went out. The dates live in the `reminders` table.
 
-After the reveal, **The Memories**, **Export & print** and **Thank you** appear in the menu. Exports: ZIP archive, CSV, JSON, original photographs, voice messages and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them. **Thank you** emails everyone who took part, with your own words and an optional photograph. Send yourself a test first.
+After the reveal, The Memories opens as a wall of envelopes, one per person. Opened ones are remembered, and everything can also be shown on one page. `/admin/preview` shows it beforehand with made-up people.
+
+**The Memories**, **Export & print** and **Thank you** appear in the menu after the reveal. Exports: ZIP archive, CSV, JSON, original photographs, voice messages and a 30 × 30 cm print layout. Letters can be typed in to join the exports. Scans aren't uploaded; the print layout leaves a full page for them. **Thank you** emails everyone who took part, with your own words and an optional photograph. Send yourself a test first.
 
 Each person can also record one voice message of up to three minutes, or choose an audio file up to 20 MB. It is encrypted like everything else.
 

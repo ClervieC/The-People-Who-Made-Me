@@ -2,18 +2,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/scrapbook";
+import { type Invitee, SharePerson, ToNudge } from "./messages";
 import { ApiFailure, api, messageOf } from "@/lib/client/api";
 import { readPeople } from "@/lib/csv";
 import { formatDay, formatMoment } from "@/lib/dates";
 import { forgetMemories } from "@/lib/client/useMemories";
 import type { PersonInput } from "@/lib/person";
 
-type Person = PersonInput & {
+type Person = PersonInput & Invitee & {
   id: string; reminded_at: string | null; sent_at: string | null; opened_at: string | null; invited: boolean;
   started: boolean; has_content: boolean; completed: boolean;
   letter_choice: string | null; letter_status: string | null; delivered_at: string | null;
 };
-type Overview = { people: Person[]; storage: { percent: number; limitGb: number } | null; deadline: string; revealAt: string; timezone: string; deadlinePassed: boolean; revealed: boolean; vaultReady: boolean; emailReady: boolean; addressReady: boolean };
+type Overview = { people: Person[]; ownerName: string; storage: { percent: number; limitGb: number } | null; deadline: string; revealAt: string; timezone: string; deadlinePassed: boolean; revealed: boolean; vaultReady: boolean; emailReady: boolean; addressReady: boolean };
 
 const progressOf = (p: Person) => (p.completed ? "Completed" : p.started ? "Started" : "Not started");
 const letterOf = (p: Person) => p.delivered_at ? "Delivered" : p.letter_status === "sent" ? "Sent"
@@ -81,7 +82,7 @@ export function Dashboard() {
         <h1 className="text-5xl">{data.revealed ? "The book is open" : "The book is filling up"}</h1>
         <p className="mt-3 max-w-2xl">
           {data.revealed ? <>Everything is ready for you in <Link className="link" href="/admin/memories">The Memories</Link>.</>
-            : <>Contributions close at the end of {day(new Date(new Date(data.deadline).getTime() - 1000).toISOString())}. The reveal is on {formatMoment(data.revealAt, data.timezone)}. Until then you’ll see who has taken part, never what they wrote.</>}
+            : <>Contributions close at the end of {day(new Date(new Date(data.deadline).getTime() - 1000).toISOString())}. The reveal is on {formatMoment(data.revealAt, data.timezone)}. Until then you’ll see who has taken part, never what they wrote. <Link className="link" href="/admin/preview">See what opening the book will look like</Link></>}
         </p>
         <dl className="mt-7 grid grid-cols-2 border-y border-azure/50 sm:grid-cols-4 lg:grid-cols-7">
           {stats.map(([label, n]) => <div key={label} className="flex flex-col-reverse justify-end py-4 pr-3"><dt className="text-[0.9375rem] text-slate">{label}</dt><dd className="font-display text-4xl font-semibold">{n}</dd></div>)}
@@ -102,6 +103,7 @@ export function Dashboard() {
           </ul></Notice>
       ) : null}
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
+      {!data.deadlinePassed ? <ToNudge people={data.people} deadline={data.deadline} timezone={data.timezone} ownerName={data.ownerName} onChange={load} /> : null}
 
       <section>
         <div className="flex flex-wrap items-center gap-3">
@@ -174,48 +176,6 @@ function PersonForm({ person, onClose, run }: { person: Person | null; onClose: 
       {error ? <div className="mt-4"><Notice tone="error">{error}</Notice></div> : null}
       <div className="mt-5 flex flex-wrap items-center gap-3"><button className="btn btn-main">Save</button><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button></div>
     </form>
-  );
-}
-
-/** Two steps: phones only open another app from a direct tap, not after waiting for the server. */
-function SharePerson({ person, onClose, onReady }: { person: Person; onClose: () => void; onReady: () => Promise<void> }) {
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState("");
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [text]);
-  const name = person.first_name;
-
-  async function prepare() {
-    setBusy(true);
-    setError("");
-    try {
-      setText((await api<{ text: string }>("admin/invite", "POST", { id: person.id, byMessage: true })).text);
-      await onReady();
-    } catch (e) { setError(messageOf(e)); }
-    setBusy(false);
-  }
-  const copy = () => navigator.clipboard.writeText(text).then(() => { setCopied(true); setError(""); }, () => setError("Your browser refused to copy. Try the WhatsApp or SMS button."));
-  return (
-    <section className="sheet mt-5 border-t-8 border-azure p-5 sm:p-7">
-      <h3 ref={heading} tabIndex={-1} className="text-2xl outline-none">{text ? `${name}’s message is ready` : `Invite ${name} by WhatsApp or SMS`}</h3>
-      {text ? <>
-        <p className="mt-3 max-w-2xl">Choose where to send it, then pick {name} in your contacts. You can change the words before sending, but keep the link whole.</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a className="btn btn-main" href={`whatsapp://send?text=${encodeURIComponent(text)}`}>Open WhatsApp</a>
-          <a className="btn btn-quiet" href={`sms:?&body=${encodeURIComponent(text)}`}>Open SMS</a>
-          <button className="btn btn-quiet" onClick={copy}>{copied ? "Copied" : "Copy the message"}</button>
-        </div>
-        <p className="mt-4 max-w-2xl text-[0.9375rem] text-slate">If WhatsApp doesn’t open, it isn’t installed on this device: copy the message instead. The link isn’t kept here, so send it before closing.</p>
-      </> : <>
-        <p className="mt-3 max-w-2xl">This writes a message in {person.language === "fr" ? "French" : "English"} with {name}’s personal link, ready to send from your phone. {person.invited ? <strong>The link they already have will stop working.</strong> : null}</p>
-        <p className="mt-2 max-w-2xl">When {name} opens it, they’ll enter their email and it will be saved here{person.email ? <>, in place of <span className="break-all">{person.email}</span></> : null}.</p>
-        <p className="mt-2 max-w-2xl text-[0.9375rem] text-slate">The link will stay in your conversation. Don’t open it, or you could see their page.</p>
-      </>}
-      {error ? <div className="mt-4"><Notice tone="error">{error}</Notice></div> : null}
-      <div className="mt-5 flex flex-wrap gap-3">{text ? null : <button className="btn btn-main" disabled={busy} onClick={prepare}>Prepare the message</button>}<button className="btn btn-quiet" onClick={onClose}>{text ? "Done" : "Cancel"}</button></div>
-    </section>
   );
 }
 

@@ -8,7 +8,7 @@ import postgres from "postgres";
 
 process.umask(0o077);
 const root = process.argv[2] ?? `${homedir()}/memory-book-backups`;
-const TABLES = ["settings", "vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries", "recordings", "storage_alerts", "thanks_deliveries"];
+const TABLES = ["settings", "vault", "participants", "invitations", "contributions", "photos", "letters", "reminders", "reminder_deliveries", "recordings", "storage_alerts", "thanks_deliveries", "openings"];
 const LATER = new Set(TABLES.slice(TABLES.indexOf("reminders"))); // added by later migrations
 const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 1 });
 const files = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } }).storage.from("photographs");

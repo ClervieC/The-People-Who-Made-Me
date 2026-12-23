@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { Confetti, Notice } from "@/components/scrapbook";
 import { api, messageOf } from "@/lib/client/api";
-import { type Memory, forgetMemories, loadPhotos, useMemories } from "@/lib/client/useMemories";
+import { type Memory, forgetMemories, loadPhotos, markOpened, useMemories } from "@/lib/client/useMemories";
 import { ABOUT, FREE, MEMORIES, MESSAGE, RELATIONSHIPS, answerText, relationshipLabel } from "@/lib/contribution";
 import { extensionOf, fileName } from "@/lib/export";
+import { Envelopes } from "./envelopes";
 import { saveBlob, usePhotos } from "./photo";
 import { VoicePlayer } from "./voice";
 
@@ -12,15 +13,28 @@ export function Memories() {
   const { data, error } = useMemories();
   const [person, setPerson] = useState("");
   const [group, setGroup] = useState("");
+  const [view, setView] = useState<"envelopes" | "book" | null>(null);
+  const [justOpened, setJustOpened] = useState<string[]>([]);
+  const [notSaved, setNotSaved] = useState(false);
   if (error) return <Notice tone="error">{error}</Notice>;
   if (!data) return <p className="min-h-[60vh]" role="status">Breaking the seals…</p>;
   const withContent = data.people.filter((m) => m.answers || m.damaged || m.letter_choice === "yes" || m.delivered_at);
   const shown = withContent.filter((m) => (!person || m.id === person) && (!group || m.answers?.relationship === group));
+  const opened = new Set([...withContent.filter((m) => m.unsealed_at).map((m) => m.id), ...justOpened]);
+  const open = (m: Memory) => {
+    setView("envelopes"); // stays here even once the last one is open
+    setJustOpened((ids) => [...ids, m.id]);
+    markOpened(m).then(() => setNotSaved(false), (e) => { console.error(e); setNotSaved(true); });
+  };
+  const envelopes = view ? view === "envelopes" : withContent.some((m) => !m.unsealed_at);
   return (
     <div>
-      <Confetti />
+      {envelopes ? null : <Confetti />}
       <p className="hand">The Memories</p>
       <h1 className="text-[clamp(3rem,8vw,5.5rem)]">The People Who <em className="not-italic text-raspberry">Made</em> Me</h1>
+      {withContent.length ? <button className="link mb-8 mt-3 min-h-11" onClick={() => setView(envelopes ? "book" : "envelopes")}>{envelopes ? "Show everything on one page" : "Open them one envelope at a time"}</button> : null}
+      {notSaved ? <div className="mb-6"><Notice tone="error">This envelope couldn’t be marked as opened, so it may look sealed next time. You can keep reading.</Notice></div> : null}
+      {envelopes ? <Envelopes people={withContent} opened={opened} onOpen={open} /> : <>
       <div className="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
         <label>Person<select className="field mt-1" value={person} onChange={(e) => setPerson(e.target.value)}><option value="">Everyone</option>{withContent.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
         <label>How we know each other<select className="field mt-1" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">Any</option>{RELATIONSHIPS.map(([k, en]) => <option key={k} value={k}>{en}</option>)}</select></label>
@@ -28,6 +42,7 @@ export function Memories() {
       <p className="mt-4 text-slate" role="status">{shown.length} {shown.length === 1 ? "contribution" : "contributions"}</p>
       <div className="mt-8 space-y-20">{shown.map((m) => <Spread key={m.id} m={m} />)}</div>
       {!shown.length ? <p className="sheet mt-6 p-8">No contributions match these filters.</p> : null}
+      </>}
     </div>
   );
 }
