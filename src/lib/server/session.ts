@@ -52,7 +52,7 @@ export async function requireParticipant(): Promise<Participant> {
       where i.id = ${session.invitation} and i.revoked_at is null`;
     if (row) return row;
   }
-  throw new ApiError(401, "NO_SESSION", "Please open your personal link again.");
+  throw new ApiError(401, "NO_SESSION", "Please enter your email again.");
 }
 
 export async function requireKeeper() {

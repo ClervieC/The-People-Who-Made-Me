@@ -2,23 +2,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/scrapbook";
 import { api, messageOf } from "@/lib/client/api";
-import { formatDay } from "@/lib/dates";
+import { wayIn } from "@/lib/nudge";
 import { SendButtons } from "./messages";
 
 type Person = {
   id: string; first_name: string; last_name: string; language: "en" | "fr"; asked: boolean; choice: "january" | "summer" | null; ideas: string;
-  answered_at: string | null; sent_at: string | null; by_message: boolean;
+  answered_at: string | null; sent_at: string | null; by_message: boolean; email: string | null; email_opens: boolean;
 };
 type Data = { people: Person[]; timezone: string; ownerName: string };
 const LABEL = { january: "January 2028", summer: "Summer 2028" };
 const nameOf = (p: Person) => `${p.first_name} ${p.last_name}`.trim();
 
-/** For people who may not come back to their page by themselves. No link: theirs keeps working. */
+/** For people who may not come back to their page by themselves. */
 function askText(p: Person, { timezone, ownerName }: Data) {
-  const day = formatDay(p.sent_at!, timezone, p.language);
+  const way = wayIn({ language: p.language, email: p.email, emailOpens: p.email_opens, byMessage: p.by_message, sentAt: p.sent_at!, timezone, site: location.origin });
   return p.language === "fr"
-    ? `Coucou ${p.first_name} ! J’ai ajouté une petite question sur ta page : tu préfères fêter mes 30 ans en janvier 2028 ou en été 2028 ? Et si tu as des idées de choses à faire, je prends ! Ton lien personnel est dans ${p.by_message ? "mon message" : "mon e-mail"} du ${day}.\n\n${ownerName}`
-    : `Hi ${p.first_name}! I’ve added a little question to your page: would you rather celebrate my 30th in January 2028 or in summer 2028? And if you have ideas for what to do, I’d love them! Your personal link is in my ${p.by_message ? "message" : "email"} from ${day}.\n\n${ownerName}`;
+    ? `Coucou ${p.first_name} ! J’ai ajouté une petite question sur ta page : tu préfères fêter mes 30 ans en janvier 2028 ou en été 2028 ? Et si tu as des idées de choses à faire, je prends !\n\n${way}\n\n${ownerName}`
+    : `Hi ${p.first_name}! I’ve added a little question to your page: would you rather celebrate my 30th in January 2028 or in summer 2028? And if you have ideas for what to do, I’d love them!\n\n${way}\n\n${ownerName}`;
 }
 
 export function PartyPoll() {

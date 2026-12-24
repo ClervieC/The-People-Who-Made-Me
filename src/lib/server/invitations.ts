@@ -4,12 +4,13 @@ import { type Settings, db, getSettings, getVault } from "./db";
 import { deadlineDay, sendInvitation, sendReminder } from "./email";
 import { appUrl } from "./env";
 import { ApiError } from "./http";
+import { sealSecret } from "./link-store";
 import type { Participant } from "./session";
 
 /**
  * Sends a first invitation, a fresh link, or (once someone has started) a
- * reminder without a link. The secret exists only while the email is sent:
- * just a hash of its login half is stored.
+ * reminder without a link. The database holds a hash of the login half, and the
+ * secret itself encrypted with the app’s key so that an email can open the page.
  */
 export async function invite(participantId: string): Promise<"invited" | "reminded"> {
   const { person, settings } = await invitee(participantId);
@@ -32,15 +33,15 @@ export async function invite(participantId: string): Promise<"invited" | "remind
 export const inviteFresh = (person: Participant & { email: string }, settings: Settings, as: "invitation" | "reminder" | "summer") =>
   freshLink(person.id, false, (id, link) => sendInvitation(person, settings, id, link, as));
 
-/** The same, as a text the owner sends from her own phone. It passes through once and is never stored. */
+/** The same, as a text the owner sends from her own phone. The text itself isn’t stored. */
 export async function messageInvitation(participantId: string): Promise<string> {
   const { person, settings } = await invitee(participantId);
   const url = await freshLink(participantId, true);
   if (!url) throw new ApiError(409, "HAS_CONTENT", "They’ve already started writing, so their first link is the only one that opens their page.");
   const day = deadlineDay(settings, person.language);
   return person.language === "fr"
-    ? `Coucou ${person.first_name} ! Pour mes 30 ans, je prépare un livre avec les gens qui comptent pour moi, et j’aimerais beaucoup que tu en fasses partie. Un souvenir, un petit mot, quelques photos : ce que tu veux, jusqu’au ${day}. Je ne pourrai rien lire avant la découverte !\n\nTa page personnelle est ici. Le lien est rien que pour toi, garde-le pour y revenir :\n${url}\n\n${settings.owner_name}`
-    : `Hi ${person.first_name}! For my 30th birthday I’m making a book with the people who matter to me, and I’d love you to be in it. A memory, a few words, some photographs: whatever you like, until ${day}. I can’t read any of it before the reveal!\n\nYour personal page is here. The link is just for you, so keep it to come back:\n${url}\n\n${settings.owner_name}`;
+    ? `Coucou ${person.first_name} ! Pour mes 30 ans, je prépare un livre avec les gens qui comptent pour moi, et j’aimerais beaucoup que tu en fasses partie. Un souvenir, un petit mot, quelques photos : ce que tu veux, jusqu’au ${day}. Promis, je ne lis rien avant la découverte !\n\nTa page personnelle est ici, le lien est rien que pour toi :\n${url}\n\nPour y revenir plus tard, ton adresse e-mail suffira.\n\n${settings.owner_name}`
+    : `Hi ${person.first_name}! For my 30th birthday I’m making a book with the people who matter to me, and I’d love you to be in it. A memory, a few words, some photographs: whatever you like, until ${day}. I promise not to read any of it before the reveal!\n\nYour personal page is here, and the link is just for you:\n${url}\n\nTo come back later, your email address will be enough.\n\n${settings.owner_name}`;
 }
 
 export const hasEmail = (p: Participant): p is Participant & { email: string } => !!p.email;
@@ -58,9 +59,9 @@ async function invitee(participantId: string) {
 async function freshLink(participantId: string, byMessage: boolean, deliver?: (invitationId: string, link: string) => Promise<void>) {
   const secret = newLinkSecret();
   const link = `${appUrl()}/i#${secret}`;
-  const { auth } = await deriveLink(secret);
+  const hash = await sha256((await deriveLink(secret)).auth);
   const [fresh] = await db()<{ id: string }[]>`
-    insert into public.invitations (participant_id, auth_hash, by_message) values (${participantId}, ${await sha256(auth)}, ${byMessage}) returning id`;
+    insert into public.invitations (participant_id, auth_hash, sealed_secret, by_message) values (${participantId}, ${hash}, ${sealSecret(secret, hash)}, ${byMessage}) returning id`;
   try {
     await deliver?.(fresh.id, link);
   } catch (e) {

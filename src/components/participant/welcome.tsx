@@ -5,7 +5,6 @@ import { Brand } from "@/components/brand";
 import { LanguageSwitch, suggestLanguage, useLanguage } from "@/components/language";
 import { Notice, Polaroid, Postmark, Stamp } from "@/components/scrapbook";
 import { api, explain } from "@/lib/client/api";
-import { forgetPage, rememberPage } from "@/lib/client/device";
 import { currentLink, rememberLink } from "@/lib/client/link";
 import { ReturnForm } from "./return-form";
 import { deriveLink } from "@/lib/crypto";
@@ -25,7 +24,6 @@ export function Welcome() {
   const [error, setError] = useState<unknown>(null);
   const [formError, setFormError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
-  const [remember, setRemember] = useState(true);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
@@ -55,9 +53,6 @@ export function Welcome() {
     setFormError(null);
     try {
       await api("participant/session", "POST", { auth, email });
-      const secret = currentLink();
-      if (remember && secret) await rememberPage(email, secret);
-      else await forgetPage(email);
       router.push("/contribute");
     } catch (err) {
       setFormError(err);
@@ -75,7 +70,7 @@ export function Welcome() {
       <main className="mt-6 sm:mt-10">
         {missing || error ? (
           <div className="sheet mx-auto max-w-xl p-6 sm:p-10">
-            <h1 className="text-4xl">{L("We need your personal link", "Il nous faut ton lien personnel")}</h1>
+            <h1 className="text-4xl">{L("We couldn’t open this link", "Ce lien ne s’ouvre pas")}</h1>
             <div className="mt-5"><Notice tone="error">{missing
               ? L("Open the link in your invitation. If you copied it, make sure you copied all of it.", "Ouvre le lien de ton invitation. Si tu l’as copié, vérifie qu’il est complet.")
               : explain(error, L)}</Notice></div>
@@ -114,14 +109,14 @@ export function Welcome() {
                     ? L(`You’ll use it to come back to your page. ${invitation.ownerName} will see it too, to send you a reminder before the deadline.`, `Elle te servira à revenir sur ta page. ${invitation.ownerName} la verra aussi, pour t’envoyer un rappel avant la date limite.`)
                     : <>{L("The one that starts with", "Celui qui commence par")} {invitation.emailHint}</>}</p>
                   <input id="email" className="field" type="email" autoComplete="email" required value={email} aria-describedby="email-hint" onChange={(e) => setEmail(e.target.value)} />
-                  <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]"><input type="checkbox" className="size-5 shrink-0 accent-raspberry" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{L("Next time, let me in with just my email on this device", "La prochaine fois, mon e-mail suffira sur cet appareil")}</label>
                   {formError ? <Notice tone="error">{explain(formError, L)}</Notice> : null}
                   <button className="btn btn-main w-full" disabled={busy}>{invitation.started ? L("Return to my page", "Revenir à ma page") : L("Start my page", "Commencer ma page")}</button>
                 </form>
                 <ul className="space-y-3 text-[0.9375rem]">
                   <li><strong>{L("French, English or both.", "Français, anglais ou les deux.")}</strong> {L("Write in whichever feels natural.", "Écris dans la langue qui te vient.")}</li>
-                  <li><strong>{L(`Until ${lastDay}.`, `Jusqu’au ${lastDay}.`)}</strong> {L("Come back with this same link as often as you like, so keep it safe.", "Reviens avec ce même lien autant que tu veux : garde-le bien.")}</li>
-                  <li><strong>{L("I can’t read it early.", "Je ne peux pas lire en avance.")}</strong> {L("Your words and photographs are locked on your device and stay sealed until the reveal.", "Tes mots et tes photos sont chiffrés sur ton appareil et restent scellés jusqu’à la découverte.")}</li>
+                  <li><strong>{L(`Until ${lastDay}.`, `Jusqu’au ${lastDay}.`)}</strong> {L("Come back as often as you like, on any device: just enter your email on the website.", "Reviens autant que tu veux, sur n’importe quel appareil : entre simplement ton e-mail sur le site.")}</li>
+                  <li><strong>{L("I promise not to read it early.", "Promis, je ne lis rien en avance.")}</strong> {L("My own space on the site shows me who has written, never what, until the reveal.", "Mon espace sur le site me montre qui a écrit, jamais quoi, jusqu’à la découverte.")}</li>
+                  <li><strong>{L("Your email is your key.", "Ton e-mail est ta clé.")}</strong> {L("There’s no password, so anyone who types your address can open your page.", "Il n’y a pas de mot de passe : toute personne qui entre ton adresse peut ouvrir ta page.")}</li>
                 </ul>
               </div>
             </div>

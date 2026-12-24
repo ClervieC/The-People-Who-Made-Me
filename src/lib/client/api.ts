@@ -27,12 +27,14 @@ export function explain(e: unknown, L: (en: string, fr: string) => string): stri
     case "UNKNOWN_LINK": return L("We don’t recognise this link. Try opening it directly from your invitation.", "Ce lien n’est pas reconnu. Essaie de l’ouvrir directement depuis ton invitation.");
     case "REPLACED_LINK": return L("You’ve been sent a newer link. Please use the most recent one.", "Un lien plus récent t’a été envoyé. Utilise le plus récent.");
     case "NOT_ASKED": return L("This question is closed now.", "Cette question est maintenant fermée.");
+    case "UNKNOWN_EMAIL": return L("We don’t know this address. Try another one, or open the link in your invitation the first time.", "On ne connaît pas cette adresse. Essaies-en une autre, ou ouvre le lien de ton invitation la première fois.");
+    case "NEED_LINK": return L("Open the link in your invitation once more. After that, your email will be enough. Nothing you saved is lost.", "Ouvre encore une fois le lien de ton invitation. Ensuite, ton e-mail suffira. Rien de ce que tu as enregistré n’est perdu.");
     case "BAD_EMAIL": return L("This email doesn’t look right. Check it and try again.", "Cette adresse e-mail semble incorrecte. Vérifie-la et réessaie.");
     case "EMAIL_TAKEN": return L("This email is already used for another invitation. Open that one, or use a different address.", "Cette adresse est déjà utilisée pour une autre invitation. Ouvre celle-là, ou utilise une autre adresse.");
     case "WRONG_EMAIL": return L("That isn’t the address this invitation was sent to.", "Ce n’est pas l’adresse à laquelle l’invitation a été envoyée.");
     case "DEADLINE_PASSED": return L("The deadline has passed, so this page can no longer be changed.", "La date limite est passée : cette page ne peut plus être modifiée.");
     case "CHANGED_ELSEWHERE": return L("This page was changed in another tab or on another device. Reload to see the latest version.", "Cette page a été modifiée dans un autre onglet ou sur un autre appareil. Recharge-la pour voir la dernière version.");
-    case "NO_SESSION": return L("Please open your personal link again.", "Ouvre à nouveau ton lien personnel.");
+    case "NO_SESSION": return L("Please enter your email again to open your page.", "Entre à nouveau ton e-mail pour ouvrir ta page.");
     case "TOO_MANY_PHOTOS": return L("You can add up to 10 photographs.", "Tu peux ajouter jusqu’à 10 photos.");
     case "ONE_PHOTO": return L("Please add at least one more photograph, or remove the one you added.", "Ajoute au moins une autre photo, ou retire celle que tu as ajoutée.");
     case "NO_ADDRESS": return L("The postal address isn’t available yet. Please come back a little later.", "L’adresse postale n’est pas encore disponible. Reviens un peu plus tard.");

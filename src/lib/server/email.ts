@@ -75,8 +75,8 @@ This link replaces the earlier one. When you’re happy with it, press “I’ve
 }
 
 /**
- * Carries no link: once someone has started, nobody can recreate their key.
- * Sent as a reply to the invitation, so the original link sits just above it.
+ * Carries no link: their email address opens the page. Sent as a reply to the
+ * invitation, so the original link sits just above it.
  */
 export async function sendReminder(person: Person, settings: Settings, invitation: Invitation, state: State, summer = false) {
   const fr = person.language === "fr";
@@ -93,14 +93,9 @@ export async function sendReminder(person: Person, settings: Settings, invitatio
       : state === "empty"
         ? "A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few lines or a couple of photographs are plenty, and they’d mean a lot to me."
         : "A little reminder: you’ve started your page, but it isn’t finished yet. You have until the end of {{deadline}} to complete it. When you’re happy with it, press “I’ve finished” on the last step.";
-  const received = !invitation.byMessage ? "" : fr ? " par message" : " by message";
-  const how = state === "empty"
-    ? fr
-      ? `Pour l’ouvrir, utilise le lien personnel que je t’ai envoyé${received} le ${day}. Si tu ne le retrouves pas, réponds à cet e-mail et je t’en enverrai un autre.`
-      : `To open it, use the personal link I sent you${received} on ${day}. If you can’t find it, reply to this email and I’ll send you another.`
-    : fr
-    ? `Pour y revenir, va sur ${appUrl()} et entre ton e-mail, si tu utilises le même appareil. Sinon, ouvre le lien personnel reçu${received} le ${day}. Je ne peux pas te renvoyer ce lien, car il protège ce que tu as écrit. Si tu ne le retrouves pas, réponds à cet e-mail.`
-    : `To come back, go to ${appUrl()} and enter your email, if you’re on the same device. Otherwise, open the personal link you received${received} on ${day}. I can’t send that link again, because it protects what you’ve written. If you can’t find it, reply to this email.`;
+  const how = fr
+    ? `Pour l’ouvrir, va sur ${appUrl()} et entre ton adresse e-mail : ${person.email}. C’est tout, sur n’importe quel appareil. Si le site te demande ton lien, utilise celui que tu as reçu le ${day}, ou réponds à cet e-mail.`
+    : `To open it, go to ${appUrl()} and enter your email address: ${person.email}. That’s all, on any device. If the site asks for your link, use the one you received on ${day}, or reply to this email.`;
   await send(person, subject, `${fr ? "Bonjour" : "Hi"} {{first_name}},\n\n${opening}${summer ? `\n\n${SUMMER[person.language]}` : ""}\n\n${how}\n\n{{my_name}}`, settings, null, threadOf(invitation));
 }
 
@@ -114,7 +109,7 @@ export async function sendLetterReminder(person: Person, settings: Settings, inv
 
 Tu m’as dit que tu aimerais m’envoyer une lettre manuscrite, et ça me touche beaucoup. La poste prend parfois quelques semaines : si tu peux la poster ces jours-ci, elle arrivera à temps pour le livre, avant la fin du {{deadline}}.
 
-L’adresse est sur ta page, à l’étape « Lettre ». Pour y revenir, va sur ${appUrl()} et entre ton e-mail, si tu utilises le même appareil. Sinon, ouvre le lien personnel reçu le ${day}.
+L’adresse est sur ta page, à l’étape « Lettre ». Pour y revenir, va sur ${appUrl()} et entre ton adresse e-mail. Si le site te demande ton lien, utilise celui que tu as reçu le ${day}.
 
 Si ta lettre est déjà partie, merci ! Indique simplement « Je l’ai envoyée » sur ta page. Et si tu as changé d’avis, aucun souci : tu peux aussi écrire en ligne.
 
@@ -123,7 +118,7 @@ Si ta lettre est déjà partie, merci ! Indique simplement « Je l’ai envoyée
 
 You told me you’d like to send a handwritten letter, and that means a lot to me. The post can take a few weeks, so if you can send it in the next few days, it will arrive in time for the book, before the end of {{deadline}}.
 
-The address is on your page, on the “Letter” step. To come back, go to ${appUrl()} and enter your email, if you’re on the same device. Otherwise, open the personal link you received on ${day}.
+The address is on your page, on the “Letter” step. To come back, go to ${appUrl()} and enter your email address. If the site asks for your link, use the one you received on ${day}.
 
 If your letter is already on its way, thank you! Just choose “I have sent it” on your page. And if you’ve changed your mind, that’s fine: you can write online instead.
 

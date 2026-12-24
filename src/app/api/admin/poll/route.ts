@@ -8,11 +8,11 @@ export const GET = route(async () => {
   const [settings, people] = await Promise.all([
     getSettings(),
     db()`
-      select p.id, p.first_name, p.last_name, p.language, coalesce(q.asked, false) as asked, q.choice, coalesce(q.ideas, '') as ideas, q.answered_at,
-        i.sent_at, coalesce(i.by_message, false) as by_message
+      select p.id, p.first_name, p.last_name, p.email, p.language, coalesce(q.asked, false) as asked, q.choice, coalesce(q.ideas, '') as ideas, q.answered_at,
+        i.sent_at, coalesce(i.by_message, false) as by_message, i.sealed_secret is not null as email_opens
       from public.participants p
       left join public.party_poll q on q.participant_id = p.id
-      left join lateral (select sent_at, by_message from public.invitations where participant_id = p.id and revoked_at is null
+      left join lateral (select sent_at, by_message, sealed_secret from public.invitations where participant_id = p.id and revoked_at is null
         order by created_at desc limit 1) i on true
       order by lower(p.first_name), lower(p.last_name)`,
   ]);

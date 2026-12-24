@@ -19,7 +19,7 @@ export type SaveState = "idle" | "waiting" | "saving" | "saved" | "error";
 
 type Loaded = {
   participant: { id: string; first_name: string; last_name: string; email: string | null };
-  ownerName: string; deadline: string; revealAt: string; timezone: string; locked: boolean; revealed: boolean; publicKey: string;
+  keepLink: boolean; ownerName: string; deadline: string; revealAt: string; timezone: string; locked: boolean; revealed: boolean; publicKey: string;
   contribution: { ciphertext: string; wrapped_key: string; version: number; submitted_at: string | null } | null;
   photos: string[]; thumbs: Record<string, string>; letter: Letter; letterReceivedAt: string | null; poll: Poll | null; voice: { id: string; url: string } | null;
 };
@@ -87,6 +87,7 @@ export function useContribution() {
       if (!secret) throw new ApiFailure(401, "NO_SESSION", "No link");
       const { wrapKey } = await deriveLink(secret);
       const data = await api<Loaded>("participant/contribution");
+      if (data.keepLink) void api("participant/keep-link", "POST", { secret }).catch((e) => console.warn("Email login isn’t ready yet", e));
       const id = data.participant.id;
       const fullName = `${data.participant.first_name} ${data.participant.last_name}`.trim();
       let raw: Bytes;

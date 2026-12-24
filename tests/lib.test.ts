@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyAnswers } from "../src/lib/contribution";
 import * as c from "../src/lib/crypto";
 import { readPeople, toCsv } from "../src/lib/csv";
+import { wayIn } from "../src/lib/nudge";
 import { formatDay, fromLocalInput, toLocalInput } from "../src/lib/dates";
 import { writtenText } from "../src/lib/export";
 import { lockUntilRound, openTimeLock, roundFor, selfTest } from "../src/lib/timelock";
@@ -64,5 +65,17 @@ describe("exports", () => {
   it("include the blank page, line breaks and all", () => {
     const m = { name: "Zoé", answers: { ...emptyAnswers("Zoé", "zoe@example.com"), free: "Un poème\n\nsur les trains" }, transcript: null } as unknown as Parameters<typeof writtenText>[0];
     expect(writtenText(m)).toBe("ZOÉ\n\nWhatever you feel like writing\nUn poème\n\nsur les trains\n");
+  });
+});
+
+describe("how to get back in", () => {
+  const way = { language: "fr" as const, email: "lea@example.com", emailOpens: true, byMessage: true, sentAt: "2027-02-01T12:00:00Z", timezone: "Europe/Paris", site: "https://book.example" };
+  it("is the email address once the site knows the link", () => {
+    expect(wayIn(way)).toContain("https://book.example");
+    expect(wayIn(way)).toContain("lea@example.com");
+    expect(wayIn({ ...way, language: "en" })).toContain("enter your email address: lea@example.com");
+  });
+  it("is the original link until then, or while the address is missing", () => {
+    for (const w of [{ ...way, emailOpens: false }, { ...way, email: null }]) expect(wayIn(w)).toContain("mon message du 1er février 2027");
   });
 });

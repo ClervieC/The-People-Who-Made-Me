@@ -13,7 +13,7 @@ export const GET = route(async () => {
     storageUsage().catch((e) => { console.error("Storage could not be checked:", e); return null; }),
     db()`
       select p.id, p.first_name, p.last_name, p.email, p.language, p.reminded_at,
-        i.sent_at, i.opened_at, i.id is not null as invited, coalesce(i.by_message, false) as by_message,
+        i.sent_at, i.opened_at, i.id is not null as invited, coalesce(i.by_message, false) as by_message, i.sealed_secret is not null as email_opens,
         -- Quiet for three days, and nobody nudged them this week. Letter writers have their own reminder.
         (i.sent_at is not null and c.submitted_at is null and not (c.participant_id is null and l.choice is not distinct from 'yes')
           and greatest(i.sent_at, i.opened_at, c.updated_at) < now() - interval '3 days'

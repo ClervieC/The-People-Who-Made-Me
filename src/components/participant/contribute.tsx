@@ -60,7 +60,7 @@ export function Contribute() {
         <div className="sheet mx-auto max-w-xl p-6 sm:p-10">
           <h1 className="text-4xl">{L("We couldn’t open your page", "Impossible d’ouvrir ta page")}</h1>
           <div className="mt-5"><Notice tone="error">{explain(c.loadError, L)}</Notice></div>
-          <div className="mt-6">{lost ? <Link href="/i" className="btn btn-main">{L("Confirm my email", "Confirmer mon e-mail")}</Link>
+          <div className="mt-6">{lost ? <Link href="/" className="btn btn-main">{L("Enter my email", "Entrer mon e-mail")}</Link>
             : <button className="btn btn-main" onClick={() => location.reload()}>{L("Try again", "Réessayer")}</button>}</div>
         </div>
       </Frame>
@@ -148,7 +148,7 @@ function SaveStatus({ c, lastDay }: { c: Contribution; lastDay: string }) {
     <div role="status" className={`text-center text-[0.9375rem] leading-snug ${c.save === "error" ? "text-raspberry" : "text-slate"}`}>
       {c.save === "error" ? explain(c.saveError, L) : text}
       {c.saveError instanceof ApiFailure && c.saveError.code === "CHANGED_ELSEWHERE" ? <> <button className="link" onClick={() => location.reload()}>{L("Reload", "Recharger")}</button></> : null}
-      {c.saveError instanceof ApiFailure && c.saveError.code === "NO_SESSION" ? <> <Link className="link" href="/i">{L("Open", "Ouvrir")}</Link></> : null}
+      {c.saveError instanceof ApiFailure && c.saveError.code === "NO_SESSION" ? <> <Link className="link" href="/">{L("Open", "Ouvrir")}</Link></> : null}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { formatDay } from "@/lib/dates";
 import { type NudgeReason, nudgeText } from "@/lib/nudge";
 
 export type Invitee = {
-  id: string; first_name: string; last_name: string; email: string | null; language: "en" | "fr"; invited: boolean; by_message: boolean;
+  id: string; first_name: string; last_name: string; email: string | null; language: "en" | "fr"; invited: boolean; by_message: boolean; email_opens: boolean;
   sent_at: string | null; opened_at: string | null; has_content: boolean; to_nudge: boolean;
 };
 
@@ -34,7 +34,7 @@ export function ToNudge({ people, deadline, timezone, ownerName, onChange }: { p
   const quiet = people.filter((p) => p.to_nudge && p.sent_at);
   if (!quiet.length) return null;
   const textFor = (p: Invitee) => nudgeText({
-    firstName: p.first_name, language: p.language, reason: reasonOf(p), byMessage: p.by_message, sentAt: p.sent_at!, timezone, ownerName,
+    firstName: p.first_name, language: p.language, reason: reasonOf(p), byMessage: p.by_message, email: p.email, emailOpens: p.email_opens, site: location.origin, sentAt: p.sent_at!, timezone, ownerName,
     lastDay: new Date(new Date(deadline).getTime() - 1000).toISOString(),
   });
   const pick = (id: string) => { setPicked(id); setSent(false); setError(""); };
@@ -90,11 +90,11 @@ export function SharePerson({ person, onClose, onReady }: { person: Invitee; onC
       {text ? <>
         <p className="mt-3 max-w-2xl">Choose where to send it, then pick {name} in your contacts. You can change the words before sending, but keep the link whole.</p>
         <SendButtons text={text} />
-        <p className="mt-4 max-w-2xl text-[0.9375rem] text-slate">If WhatsApp doesn’t open, it isn’t installed on this device: copy the message instead. The link isn’t kept here, so send it before closing.</p>
+        <p className="mt-4 max-w-2xl text-[0.9375rem] text-slate">If WhatsApp doesn’t open, it isn’t installed on this device: copy the message instead. The message isn’t kept here, so send it before closing.</p>
       </> : <>
         <p className="mt-3 max-w-2xl">This writes a message in {person.language === "fr" ? "French" : "English"} with {name}’s personal link, ready to send from your phone. {person.invited ? <strong>The link they already have will stop working.</strong> : null}</p>
         <p className="mt-2 max-w-2xl">When {name} opens it, they’ll enter their email and it will be saved here{person.email ? <>, in place of <span className="break-all">{person.email}</span></> : null}.</p>
-        <p className="mt-2 max-w-2xl text-[0.9375rem] text-slate">The link will stay in your conversation. Don’t open it, or you could see their page.</p>
+        <p className="mt-2 max-w-2xl text-[0.9375rem] text-slate">The link will stay in your conversation. Leave it alone, like their email address on the home page: both open their page.</p>
       </>}
       {error ? <div className="mt-4"><Notice tone="error">{error}</Notice></div> : null}
       <div className="mt-5 flex flex-wrap gap-3">{text ? null : <button className="btn btn-main" disabled={busy} onClick={prepare}>Prepare the message</button>}<button className="btn btn-quiet" onClick={onClose}>{text ? "Done" : "Cancel"}</button></div>

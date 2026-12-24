@@ -2,18 +2,18 @@
 
 *A collection of memories, stories & little pieces of life.*
 
-A private website where 30–50 people each add memories, messages and photographs to a 30th-birthday book. Participants know what it's for. The owner can't read anything until the reveal date.
+A private website where 30–50 people each add memories, messages and photographs to a 30th-birthday book. Participants know what it's for. The owner's side of the site shows none of it until the reveal date.
 
-- **Participants** open a personal link. No account or password. English and French.
+- **Participants** open a personal link the first time, then just enter their email, on any device. No password. English and French.
 - **The owner** signs in at `/admin` and sees names and progress, never content.
 - **The vault** seals everything until the reveal. The owner creates it and puts its recovery file away, or asks a trusted person to hold it.
 
 ## How the secret is kept
 
-Everything is encrypted in the participant's browser, except answers to the party poll. The server, database, photo storage and logs only ever hold scrambled data.
+Everything is encrypted in the participant's browser, except answers to the party poll. The database and photo storage only ever hold scrambled data. The app itself could unlock it, because an email address alone opens a page (see below).
 
 1. Each participant gets a random AES-256 key. It encrypts their answers and photographs.
-2. That key is stored **locked with a secret from their personal link**, so they can come back and edit. The secret sits after the `#` in the link, a part browsers never send to servers. The database stores only a hash of a separate login code derived from it.
+2. That key is stored **locked with a secret from their personal link**, so they can come back and edit. The secret sits after the `#` in the link, a part browsers never send to servers. The database stores a hash of a separate login code derived from it, and the secret itself encrypted with a key made from `SESSION_SECRET`. That is what lets an email address open the page.
 3. The key is also stored **sealed to the vault's public key**, for the reveal.
 4. The vault's private key is made in a browser, never on the server, and **time-locked with [drand](https://docs.drand.love)**. It can't be opened until that public network, run by independent organisations, publishes the value for the reveal date.
 
@@ -23,9 +23,9 @@ The deadline and reveal date are also enforced by database triggers using the da
 
 ### What this does not protect against
 
-- **Changing the code.** Whoever runs the server could deploy a modified version that spies on *future* visits. It still couldn't open what is already stored.
+- **Changing the code.** Whoever runs the server could deploy a modified version that spies on *future* visits. With `SESSION_SECRET` and the database, they could also open what is already stored. The secret rests on the owner's promise not to.
 - **Using someone's link.** A personal link opens that person's page. Invitations are sent from the owner's Gmail, which keeps a copy of each one in Sent, links included. Replies and bounced emails can quote them too. Links sent by WhatsApp or SMS stay in those conversations. The owner has chosen this and simply has to leave those links alone. With your own domain, a Resend account held by someone else avoids this: leave the Gmail variables empty and set the Resend ones.
-- **Using a shared computer.** If someone leaves "on this device" ticked, anyone who types their email there can open their page.
+- **Knowing someone's email.** There is no password or code, so anyone who enters a participant's address can read and change their page. The owner chose this for simplicity, and the welcome page says so.
 - **Holding the recovery file.** Whoever has it, plus the database, can read everything. If the owner holds it, the secret rests on not using it.
 - **Opening an envelope.** Paper letters rely on the "Please do not open" note.
 - **drand itself.** If enough of its operators colluded, or future computers broke its cryptography, the lock could open early. If the network disappeared, the recovery file opens the vault instead.
@@ -53,10 +53,11 @@ CSV columns: `first_name`, and optionally `last_name`, `email` and `language` (`
 | Situation | What to do |
 |---|---|
 | Someone lost their link, nothing written yet | **Resend** in the dashboard. The old link stops working. |
-| Someone lost their link after starting | Open `/keeper` with the recovery file, create a new link and send it to that person without opening it. |
+| Someone lost their link | They enter their email on the home page. If the site asks for their link (only for links never used since email login was added), resend it if they haven't started; otherwise make a new one at `/keeper` with the recovery file. |
 | You don't have their email, or they rarely read it | **WhatsApp / SMS** in the dashboard, before they start writing. It prepares a message with a new link; any earlier link stops working. They enter their email when they open it, and it appears in the dashboard. |
 | Nudge someone who has started | **Remind**. The email replies to their original invitation and contains no link. |
-| Someone comes back later | On the same device, they enter their email on the home page. On another device, they open their personal link. Safari can forget the device after about a week without a visit. |
+| Someone comes back later | They enter their email on the home page, on any device. |
+| You change `SESSION_SECRET` | Everyone needs their personal link once more. Avoid it. |
 | Reveal later | Settings. The dashboard waits, but the time lock itself keeps its earlier date until you set the new one at `/keeper`. |
 | Reveal earlier | At `/keeper`, with the recovery file. |
 | Storage fills up | You get an email at 70 % and 90 %, and the dashboard shows a gauge. Upgrade the Supabase plan, set `STORAGE_LIMIT_GB` in Vercel to the new size, and redeploy. |

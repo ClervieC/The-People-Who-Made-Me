@@ -18,7 +18,7 @@ export function Landing({ deadline }: { deadline: { en: string; fr: string } }) 
             <p className="mt-6 max-w-lg">{L(
               "For my 30th birthday, I’m making a real book, printed on paper, filled by the people I’ve loved, laughed with, worked with and travelled with.",
               "Pour mes 30 ans, je fabrique un vrai livre, en papier, rempli par les personnes que j’ai aimées, avec qui j’ai ri, travaillé et voyagé.")}</p>
-            <p className="hand mt-8 -rotate-1 text-balance">{L("Were you invited? Your personal link is in it.", "Tu as reçu une invitation ? Ton lien personnel est dedans.")}</p>
+            <p className="hand mt-8 -rotate-1 text-balance">{L("Were you invited? Your email is all you need.", "Tu as reçu une invitation ? Ton e-mail suffit.")}</p>
             <div className="mt-6"><ReturnForm /></div>
           </div>
           <div className="relative mx-auto h-[29rem] w-full max-w-[31rem] sm:h-[34rem]">
@@ -39,15 +39,15 @@ export function Landing({ deadline }: { deadline: { en: string; fr: string } }) 
             <div className="md:pr-10">
               <h2 className="text-4xl">{L("How to take part", "Comment participer")}</h2>
               <p className="mt-4">{L(
-                "Open the private link in your invitation. Tell a story, leave a message, add a few photographs, or send a letter by post. In French, in English, or a bit of both.",
-                "Ouvre le lien privé de ton invitation. Raconte une histoire, laisse un message, ajoute quelques photos ou envoie une lettre par la poste. En français, en anglais ou un peu des deux.")}</p>
+                "Open the link in your invitation the first time, then just use your email. Tell a story, leave a message, add a few photographs, or send a letter by post. In French, in English, or a bit of both.",
+                "La première fois, ouvre le lien de ton invitation. Ensuite, ton e-mail suffit. Raconte une histoire, laisse un message, ajoute quelques photos ou envoie une lettre par la poste. En français, en anglais ou un peu des deux.")}</p>
               <p className="mt-4">{L("Your words are saved as you write, and you can change them until ", "Tes mots s’enregistrent au fil de l’écriture et tu peux les modifier jusqu’au ")}<strong>{deadline[lang]}</strong>.</p>
             </div>
             <div>
               <h2 className="text-4xl">{L("No peeking", "Interdit de regarder")}</h2>
               <p className="mt-4">{L(
-                "You know what the book is for. What I don’t get to know is what you’ve written. Everything is locked on your device before it’s sent, and stays sealed until the reveal date.",
-                "Tu sais à quoi sert ce livre. Moi, je ne dois pas savoir ce que tu y écris. Tout est chiffré sur ton appareil avant l’envoi et reste scellé jusqu’à la date de découverte.")}</p>
+                "You know what the book is for. What you write stays a surprise: I’ve promised not to look, and my side of the site shows me nothing until the reveal date.",
+                "Tu sais à quoi sert ce livre. Ce que tu y écris reste une surprise : j’ai promis de ne pas regarder, et mon espace sur le site ne me montre rien avant la date de découverte.")}</p>
               <p className="hand mt-5">{L("I want to discover it all at once.", "Je veux tout découvrir d’un seul coup.")}</p>
             </div>
           </div>

@@ -6,7 +6,7 @@ import { downloadUrls, voiceUrl } from "@/lib/server/supabase";
 
 export const GET = route(async () => {
   const me = await requireParticipant();
-  const [settings, vault, [contribution], photos, [letter], [voice], [poll]] = await Promise.all([
+  const [settings, vault, [contribution], photos, [letter], [voice], [poll], [unkept]] = await Promise.all([
     getSettings(),
     getVault(),
     db()`select ciphertext, wrapped_key, version, submitted_at from public.contributions where participant_id = ${me.id}`,
@@ -14,11 +14,14 @@ export const GET = route(async () => {
     db()`select choice, status, delivered_at from public.letters where participant_id = ${me.id}`,
     db()<{ id: string }[]>`select id from public.recordings where participant_id = ${me.id} and uploaded_at is not null`,
     db()`select choice, ideas, answered_at is not null as sent from public.party_poll where participant_id = ${me.id} and asked`,
+    db()`select 1 from public.invitations where participant_id = ${me.id} and revoked_at is null and sealed_secret is null limit 1`,
   ]);
   if (!vault) throw new ApiError(409, "NO_VAULT", "The vault isn't ready yet.");
   const ids = photos.map((p) => p.id);
   return {
     participant: me,
+    /** The server doesn't know this link yet, so their email alone wouldn't open the page. */
+    keepLink: !!unkept,
     ownerName: settings.owner_name,
     deadline: settings.deadline_at,
     revealAt: settings.reveal_at,

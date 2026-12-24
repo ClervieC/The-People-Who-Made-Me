@@ -22,8 +22,8 @@ export function Recap({ c, go, justFinished, lastDay, heading }: { c: Contributi
         <button className="btn btn-main mt-5 text-lg" onClick={() => go(0)}>{L("Edit my page", "Modifier ma page")}</button>
       </Banner>
       <p className="mx-auto max-w-2xl px-2 py-7 text-center">{L(
-        `${owner} will see that you’ve taken part, but not a word of what you wrote. You can change anything until ${lastDay}.`,
-        `${owner} verra que tu as participé, mais pas un mot de ce que tu as écrit. Tu peux tout modifier jusqu’au ${lastDay}.`)}</p>
+        `${owner} will see that you’ve taken part, but won’t read a word before the reveal. You can change anything until ${lastDay}.`,
+        `${owner} verra que tu as participé, mais ne lira pas un mot avant la découverte. Tu peux tout modifier jusqu’au ${lastDay}.`)}</p>
       {c.info!.letterReceivedAt ? <LetterReceived c={c} className="mb-6" /> : c.letter.choice === "yes" ? <LetterSent c={c} onAddress={() => go(5)} /> : null}
       <PartyQuestion c={c} className="mb-6" />
       <Summary c={c} go={go} />
