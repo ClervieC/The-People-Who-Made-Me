@@ -4,9 +4,13 @@ import { env } from "./env";
 
 const store = globalThis as unknown as { __sql?: postgres.Sql };
 
-/** `prepare: false` is required by Supabase's transaction pooler. */
+/**
+ * Two settings are required by Supabase's transaction pooler: no prepared statements, and one query
+ * at a time per connection. Several in flight on one connection hang forever, and so does every later
+ * request that reuses it. `queue_timeout` turns a long wait into an error.
+ */
 export function db(): postgres.Sql {
-  return (store.__sql ??= postgres(env("DATABASE_URL"), { prepare: false, max: 5, idle_timeout: 20 }));
+  return (store.__sql ??= postgres(env("DATABASE_URL"), { prepare: false, max: 5, max_pipeline: 1, queue_timeout: 15, idle_timeout: 20 }));
 }
 
 export type Settings = {

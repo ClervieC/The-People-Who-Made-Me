@@ -5,6 +5,8 @@ import { Confetti, Notice } from "@/components/scrapbook";
 import { explain } from "@/lib/client/api";
 import type { Contribution, LetterStatus } from "@/lib/client/useContribution";
 import { LetterReceived } from "./letter-received";
+import { Missing } from "./missing";
+import { STEP } from "./needs";
 import { Banner, Card } from "./parts";
 import { PartyQuestion } from "./party-question";
 import { Summary } from "./summary";
@@ -24,7 +26,8 @@ export function Recap({ c, go, justFinished, lastDay, heading }: { c: Contributi
       <p className="mx-auto max-w-2xl px-2 py-7 text-center">{L(
         `${owner} will see that you’ve taken part, but won’t read a word before the reveal. You can change anything until ${lastDay}.`,
         `${owner} verra que tu as participé, mais ne lira pas un mot avant la découverte. Tu peux tout modifier jusqu’au ${lastDay}.`)}</p>
-      {c.info!.letterReceivedAt ? <LetterReceived c={c} className="mb-6" /> : c.letter.choice === "yes" ? <LetterSent c={c} onAddress={() => go(5)} /> : null}
+      <Missing c={c} go={go} className="mb-6" />
+      {c.info!.letterReceivedAt ? <LetterReceived c={c} className="mb-6" /> : c.letter.choice === "yes" ? <LetterSent c={c} onAddress={() => go(STEP.letter)} /> : null}
       <PartyQuestion c={c} className="mb-6" />
       <Summary c={c} go={go} />
     </>

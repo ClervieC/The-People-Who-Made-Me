@@ -6,7 +6,8 @@ export const POST = route(async () => {
   const me = await requireParticipant();
   const [{ n }] = await db()`
     select count(*)::int as n from public.photos where participant_id = ${me.id} and uploaded_at is not null`;
-  if (n === 1) throw new ApiError(400, "ONE_PHOTO", "Please add at least one more photograph, or remove the one you added.");
+  // The message can't be checked here: it is encrypted. The page does it.
+  if (n < 2) throw new ApiError(400, "NEED_PHOTOS", "Please add at least two photographs.");
   const [row] = await db()`
     update public.contributions set submitted_at = coalesce(submitted_at, now())
     where participant_id = ${me.id} returning submitted_at`;

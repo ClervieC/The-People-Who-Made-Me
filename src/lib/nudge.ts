@@ -21,15 +21,15 @@ export function nudgeText({ firstName, reason, lastDay, ownerName, ...way }: Inp
   const until = formatDay(lastDay, way.timezone, way.language);
   if (way.language === "fr") {
     const body = {
-      unopened: "J’ai préparé une page rien que pour toi dans le livre de mes 30 ans. Quelques lignes ou une photo suffisent, et ça me ferait très plaisir.",
-      empty: "Ta page dans le livre de mes 30 ans t’attend toujours ! Quelques lignes ou une photo suffisent, et ça me ferait très plaisir.",
+      unopened: "J’ai préparé une page rien que pour toi dans le livre de mes 30 ans. Quelques mots et deux photos suffisent, et ça me ferait très plaisir.",
+      empty: "Ta page dans le livre de mes 30 ans t’attend toujours ! Quelques mots et deux photos suffisent, et ça me ferait très plaisir.",
       unfinished: "Ta page dans le livre de mes 30 ans est commencée, il ne te reste plus qu’à la terminer. Quand tout est prêt, clique sur « J’ai fini ».",
     }[reason];
     return `Coucou ${firstName} ! ${body} Tu as jusqu’au ${until}.\n\n${wayIn(way)}\n\n${ownerName}`;
   }
   const body = {
-    unopened: "I’ve made a page just for you in my 30th birthday book. A few lines or one photograph are plenty, and they’d mean a lot to me.",
-    empty: "Your page in my 30th birthday book is still waiting for you! A few lines or one photograph are plenty, and they’d mean a lot to me.",
+    unopened: "I’ve made a page just for you in my 30th birthday book. A few words and two photographs are plenty, and they’d mean a lot to me.",
+    empty: "Your page in my 30th birthday book is still waiting for you! A few words and two photographs are plenty, and they’d mean a lot to me.",
     unfinished: "You’ve started your page in my 30th birthday book, and it only needs finishing. When you’re happy with it, press “I’ve finished”.",
   }[reason];
   return `Hi ${firstName}! ${body} You have until ${until}.\n\n${wayIn(way)}\n\n${ownerName}`;

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { needsOf } from "../src/components/participant/needs";
+import type { Contribution } from "../src/lib/client/useContribution";
 import { emptyAnswers } from "../src/lib/contribution";
 import * as c from "../src/lib/crypto";
 import { readPeople, toCsv } from "../src/lib/csv";
@@ -77,5 +79,22 @@ describe("how to get back in", () => {
   });
   it("is the original link until then, or while the address is missing", () => {
     for (const w of [{ ...way, emailOpens: false }, { ...way, email: null }]) expect(wayIn(w)).toContain("mon message du 1er février 2027");
+  });
+});
+
+describe("what the book needs", () => {
+  const make = (over: { free?: string; photos?: number; letter?: object; received?: string; voice?: object }) => needsOf({
+    info: { letterReceivedAt: over.received ?? null }, letter: over.letter ?? { choice: null, status: null }, voice: over.voice ?? null,
+    answers: { ...emptyAnswers("Ann", "ann@example.com"), free: over.free ?? "", photos: Array.from({ length: over.photos ?? 0 }, (_, i) => ({ id: String(i), caption: "" })) },
+  } as unknown as Contribution);
+  it("asks for two photographs, and a letter or some words", () => {
+    expect(make({ free: "Hello", photos: 2 }).all).toBe(true);
+    expect(make({ letter: { choice: "yes", status: "planning" }, photos: 2 }).all).toBe(true);
+    expect(make({ received: "2027-10-01", photos: 2 }).all).toBe(true);
+    expect(make({ free: "Hello", photos: 1 }).all).toBe(false);
+    expect(make({ free: "  ", photos: 5 }).all).toBe(false);
+    expect(make({ letter: { choice: "yes", status: "unsure" }, photos: 2 }).all).toBe(false);
+    expect(make({ letter: { choice: "online" }, photos: 2 }).all).toBe(false);
+    expect(make({ voice: { url: "x" }, photos: 2 }).all).toBe(false);
   });
 });

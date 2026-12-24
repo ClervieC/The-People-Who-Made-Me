@@ -53,7 +53,7 @@ export async function sendInvitation(person: Person, settings: Settings, invitat
   const nudge = fr
     ? `Bonjour {{first_name}},
 
-Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques lignes ou deux photos suffisent, et elles me feraient très plaisir.${as === "summer" ? `\n\n${SUMMER.fr}` : ""}
+Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques mots et deux photos suffisent, et ça me ferait très plaisir.${as === "summer" ? `\n\n${SUMMER.fr}` : ""}
 
 Ta page personnelle est ici :
 {{link}}
@@ -63,7 +63,7 @@ Ce lien remplace le précédent. Quand tout est prêt, clique sur « J’ai fini
 {{my_name}}`
     : `Hi {{first_name}},
 
-A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few lines or a couple of photographs are plenty, and they’d mean a lot to me.${as === "summer" ? `\n\n${SUMMER.en}` : ""}
+A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few words and two photographs are plenty, and they’d mean a lot to me.${as === "summer" ? `\n\n${SUMMER.en}` : ""}
 
 Your personal page is here:
 {{link}}
@@ -86,12 +86,12 @@ export async function sendReminder(person: Person, settings: Settings, invitatio
     ? state === "finished"
       ? "Merci encore d’avoir rempli ta page ! Tu n’as rien à faire. Si un autre souvenir te revient, tu peux encore tout modifier jusqu’à la fin du {{deadline}}."
       : state === "empty"
-        ? "Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques lignes ou deux photos suffisent, et elles me feraient très plaisir."
+        ? "Un petit rappel : ta page dans le livre de mes 30 ans est encore vide, et tu as jusqu’à la fin du {{deadline}} pour la remplir. Quelques mots et deux photos suffisent, et ça me ferait très plaisir."
         : "Un petit rappel : ta page est commencée, mais pas encore terminée. Tu as jusqu’à la fin du {{deadline}} pour la compléter. Quand tout est prêt, clique sur « J’ai fini » à la dernière étape."
     : state === "finished"
       ? "Thank you again for filling in your page! There’s nothing you need to do. If another memory comes back to you, you can still change anything until the end of {{deadline}}."
       : state === "empty"
-        ? "A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few lines or a couple of photographs are plenty, and they’d mean a lot to me."
+        ? "A little reminder: your page in my 30th birthday book is still empty, and it stays open until the end of {{deadline}}. A few words and two photographs are plenty, and they’d mean a lot to me."
         : "A little reminder: you’ve started your page, but it isn’t finished yet. You have until the end of {{deadline}} to complete it. When you’re happy with it, press “I’ve finished” on the last step.";
   const how = fr
     ? `Pour l’ouvrir, va sur ${appUrl()} et entre ton adresse e-mail : ${person.email}. C’est tout, sur n’importe quel appareil. Si le site te demande ton lien, utilise celui que tu as reçu le ${day}, ou réponds à cet e-mail.`

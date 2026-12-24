@@ -114,6 +114,7 @@ export function Welcome() {
                 </form>
                 <ul className="space-y-3 text-[0.9375rem]">
                   <li><strong>{L("French, English or both.", "Français, anglais ou les deux.")}</strong> {L("Write in whichever feels natural.", "Écris dans la langue qui te vient.")}</li>
+                  <li><strong>{L("What matters most:", "Le plus important :")}</strong> {L("at least two photographs, and a message or a handwritten letter. The rest is a bonus.", "au moins deux photos, et un message ou une lettre manuscrite. Le reste, c’est du bonus.")}</li>
                   <li><strong>{L(`Until ${lastDay}.`, `Jusqu’au ${lastDay}.`)}</strong> {L("Come back as often as you like, on any device: just enter your email on the website.", "Reviens autant que tu veux, sur n’importe quel appareil : entre simplement ton e-mail sur le site.")}</li>
                   <li><strong>{L("I promise not to read it early.", "Promis, je ne lis rien en avance.")}</strong> {L("My own space on the site shows me who has written, never what, until the reveal.", "Mon espace sur le site me montre qui a écrit, jamais quoi, jusqu’à la découverte.")}</li>
                   <li><strong>{L("Your email is your key.", "Ton e-mail est ta clé.")}</strong> {L("There’s no password, so anyone who types your address can open your page.", "Il n’y a pas de mot de passe : toute personne qui entre ton adresse peut ouvrir ta page.")}</li>

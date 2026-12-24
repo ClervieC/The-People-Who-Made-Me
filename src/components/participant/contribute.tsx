@@ -12,6 +12,7 @@ import { AboutStep } from "./about-step";
 import { LetterReceived } from "./letter-received";
 import { PartyQuestion } from "./party-question";
 import { LetterStep } from "./letter-step";
+import { STEP, needsOf } from "./needs";
 import { Banner } from "./parts";
 import { PhotosStep } from "./photos-step";
 import { QuestionList } from "./questions";
@@ -43,13 +44,16 @@ export function Contribute() {
     setStep(next);
   };
 
+  const needs = c.answers ? needsOf(c) : null;
   const steps = [
     { name: L("You", "Toi"), title: L("A little about you", "Un peu de toi"), intro: L("Just enough to place you in the story.", "Juste de quoi te situer dans l’histoire.") },
     { name: L("Memories", "Souvenirs"), title: L("Our memories", "Nos souvenirs"), intro: L("Answer the ones that make you smile and skip the rest.", "Réponds à celles qui te font sourire, passe les autres.") },
     { name: L("Message", "Message"), title: L("A message for me", "Un message pour moi"), intro: L("A line is lovely. Three pages are lovely too.", "Une ligne, c’est parfait. Trois pages aussi.") },
-    { name: L("Blank page", "Page libre"), title: L("A blank page", "Une page libre"), intro: L("No question this time. A story, a poem, a recipe, a terrible joke: it’s all yours. You can also leave a voice message, just below.", "Pas de question cette fois. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi. Tu peux aussi laisser un message vocal, juste en dessous.") },
-    { name: L("Photos", "Photos"), title: L("Photographs", "Les photos"), intro: L("Between 2 and 10. Blurry ones are very welcome.", "Entre 2 et 10. Les floues sont les bienvenues.") },
-    { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: c.info?.letterReceivedAt ? L("It travelled all the way here.", "Elle a fait tout le chemin jusqu’ici.") : L("Would you like to send a handwritten letter as part of your contribution?", "Aimerais-tu envoyer une lettre manuscrite avec ta contribution ?") },
+    { name: L("Letter", "Lettre"), title: L("A handwritten letter", "Une lettre manuscrite"), intro: c.info?.letterReceivedAt ? L("It travelled all the way here.", "Elle a fait tout le chemin jusqu’ici.") : L("A letter by post, or a few words on the next page: I need at least one of the two for the book. Both is even better!", "Une lettre par la poste, ou quelques mots à la page suivante : il me faut au moins l’un des deux pour le livre. Les deux, c’est encore mieux !") },
+    { name: L("Blank page", "Page libre"), title: L("A blank page", "Une page libre"), intro: needs?.letter
+      ? L("Your letter already counts, so this page is a bonus. A story, a poem, a recipe, a terrible joke: it’s all yours. You can also leave a voice message, just below.", "Ta lettre compte déjà, cette page est donc un bonus. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi. Tu peux aussi laisser un message vocal, juste en dessous.")
+      : L("This is the page I need for the book, since you’re not sending a letter. A story, a poem, a recipe, a terrible joke: it’s all yours. You can add a voice message too, just below.", "Sans lettre, c’est la page qu’il me faut absolument pour le livre. Une histoire, un poème, une recette, une blague nulle : elle est toute à toi. Tu peux aussi ajouter un message vocal, juste en dessous.") },
+    { name: L("Photos", "Photos"), title: L("Photographs", "Les photos"), intro: L("I need at least 2 for the book, and up to 10. Blurry ones are very welcome.", "Il m’en faut au moins 2 pour le livre, et jusqu’à 10. Les floues sont les bienvenues.") },
     { name: L("Review", "Relecture"), title: L("One last look", "Un dernier regard"), intro: L("Read it over, change what you like, then press “I’ve finished”.", "Relis, change ce que tu veux, puis clique sur « J’ai fini ».") },
   ];
 
@@ -77,7 +81,7 @@ export function Contribute() {
   const recap = !locked && !editing && !!c.submittedAt;
   const a = c.answers;
   const has = (questions: Question[]) => questions.some((q) => answerText(a, q.key));
-  const filled = [!!a.relationship || has(ABOUT), has(MEMORIES), has(MESSAGE), has(FREE) || !!c.voice, a.photos.length > 1, !!c.letter.choice || !!c.info.letterReceivedAt, !!c.submittedAt];
+  const filled = [!!a.relationship || has(ABOUT), has(MEMORIES), has(MESSAGE), !!c.letter.choice || !!c.info.letterReceivedAt, has(FREE) || !!c.voice, a.photos.length > 1, !!c.submittedAt];
 
   if (locked) {
     return (
@@ -117,9 +121,9 @@ export function Contribute() {
         {step === 0 ? <AboutStep c={c} /> : null}
         {step === 1 ? <QuestionList c={c} questions={MEMORIES} /> : null}
         {step === 2 ? <QuestionList c={c} questions={MESSAGE} /> : null}
-        {step === 3 ? <><QuestionList c={c} questions={FREE} /><VoiceMessage c={c} /></> : null}
-        {step === 4 ? <PhotosStep c={c} /> : null}
-        {step === 5 ? <LetterStep c={c} /> : null}
+        {step === STEP.blank ? <><QuestionList c={c} questions={FREE} /><VoiceMessage c={c} /></> : null}
+        {step === STEP.photos ? <PhotosStep c={c} /> : null}
+        {step === STEP.letter ? <LetterStep c={c} /> : null}
         {step === last ? <PartyQuestion c={c} /> : null}
         {step === last ? <ReviewStep c={c} go={go} onDone={() => { moved.current = true; setJustFinished(true); setEditing(false); }} /> : null}
       </article>

@@ -3,15 +3,16 @@ import { useLanguage } from "@/components/language";
 import type { Contribution } from "@/lib/client/useContribution";
 import { ABOUT, FREE, MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
 import { formatDay } from "@/lib/dates";
+import { needsOf } from "./needs";
 import { Card } from "./parts";
 
 /** Everything someone has put in, section by section. `go` is left out when nothing can change any more. */
 export function Summary({ c, go }: { c: Contribution; go?: (step: number) => void }) {
   const { lang, L } = useLanguage();
   const a = c.answers!;
-  const answers = (questions: Question[]) => {
+  const answers = (questions: Question[], empty = L("Nothing here, and that’s fine.", "Rien ici, et c’est très bien.")) => {
     const filled = questions.filter((q) => answerText(a, q.key));
-    if (!filled.length) return <p className="text-slate">{L("Nothing here, and that’s fine.", "Rien ici, et c’est très bien.")}</p>;
+    if (!filled.length) return <p className="text-slate">{empty}</p>;
     return <dl className="space-y-6">{filled.map((q) => <div key={q.key}><dt className="text-[0.9375rem] text-slate">{L(q.en, q.fr)}</dt>
       {q.key === "threeWords" ? <dd className="mt-2 flex flex-wrap gap-2">{a.threeWords.filter((w) => w.trim()).map((w, i) => <span key={i} className={`rounded-full px-4 py-1.5 font-display text-lg ${["bg-[#ffe6ef]", "bg-[#e0f3fe]", "bg-[#fff3cc]"][i]}`}>{w}</span>)}</dd>
         : <dd className="mt-1 whitespace-pre-wrap break-words text-lg">{answerText(a, q.key)}</dd>}</div>)}</dl>;
@@ -38,16 +39,16 @@ export function Summary({ c, go }: { c: Contribution; go?: (step: number) => voi
         {ABOUT.some((q) => answerText(a, q.key)) ? <div className="mt-5">{answers(ABOUT)}</div> : null}</>)}
       {section(L("Our memories", "Nos souvenirs"), 1, answers(MEMORIES))}
       {section(L("A message for me", "Un message pour moi"), 2, answers(MESSAGE))}
-      {section(L("A blank page", "Une page libre"), 3, <>
-        {c.voice && !answerText(a, "free") ? null : answers(FREE)}
+      {section(L("A handwritten letter", "Une lettre manuscrite"), 3, <p>{letter}</p>)}
+      {section(L("A blank page", "Une page libre"), 4, <>
+        {c.voice && !answerText(a, "free") ? null : answers(FREE, needsOf(c).words ? undefined : L("Nothing written yet.", "Rien d’écrit pour l’instant."))}
         {c.voice ? <div className="mt-4"><p className="mb-2 text-[0.9375rem] text-slate">{L("Your voice message", "Ton message vocal")}</p>{c.voice.url ? <audio controls preload="metadata" src={c.voice.url} className="w-full" aria-label={L("Your voice message", "Ton message vocal")} /> : <p>{L("Saved.", "Enregistré.")}</p>}</div> : null}</>)}
-      {section(L("Photographs", "Les photos"), 4, a.photos.length ? (
+      {section(L("Photographs", "Les photos"), 5, a.photos.length ? (
         <ul className="grid grid-cols-2 gap-5 pb-2 sm:grid-cols-4">{a.photos.map((p, i) => <li key={p.id} className={`h-fit rounded-lg border border-sky bg-white p-2 shadow-md ${["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"][i % 4]}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
           {c.thumbs[p.id] ? <img src={c.thumbs[p.id]} alt={p.caption || L(`Photograph ${i + 1}`, `Photo ${i + 1}`)} className="aspect-square w-full rounded-sm object-cover" /> : <span className="block aspect-square bg-mist" />}
           {p.caption ? <span className="hand block break-words pt-1.5 text-center text-xl">{p.caption}</span> : null}</li>)}</ul>
       ) : <p className="text-slate">{L("No photographs yet.", "Pas encore de photos.")}</p>)}
-      {section(L("A handwritten letter", "Une lettre manuscrite"), 5, <p>{letter}</p>)}
     </div>
   );
 }

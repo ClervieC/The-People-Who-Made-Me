@@ -36,7 +36,7 @@ export function explain(e: unknown, L: (en: string, fr: string) => string): stri
     case "CHANGED_ELSEWHERE": return L("This page was changed in another tab or on another device. Reload to see the latest version.", "Cette page a été modifiée dans un autre onglet ou sur un autre appareil. Recharge-la pour voir la dernière version.");
     case "NO_SESSION": return L("Please enter your email again to open your page.", "Entre à nouveau ton e-mail pour ouvrir ta page.");
     case "TOO_MANY_PHOTOS": return L("You can add up to 10 photographs.", "Tu peux ajouter jusqu’à 10 photos.");
-    case "ONE_PHOTO": return L("Please add at least one more photograph, or remove the one you added.", "Ajoute au moins une autre photo, ou retire celle que tu as ajoutée.");
+    case "NEED_PHOTOS": return L("The book needs at least two photographs from you.", "Il faut au moins deux photos de toi pour le livre.");
     case "NO_ADDRESS": return L("The postal address isn’t available yet. Please come back a little later.", "L’adresse postale n’est pas encore disponible. Reviens un peu plus tard.");
     case "UNREADABLE_PHOTO": return L("We couldn’t read this file. Try a JPG, PNG or HEIC photograph.", "Impossible de lire ce fichier. Essaie une photo JPG, PNG ou HEIC.");
     case "MIC_BLOCKED": return L("The microphone is blocked. Allow it for this site in your browser, or choose an audio file instead.", "Le micro est bloqué. Autorise-le pour ce site dans ton navigateur, ou choisis plutôt un fichier audio.");

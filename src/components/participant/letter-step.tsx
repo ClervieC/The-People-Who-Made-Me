@@ -66,7 +66,8 @@ export function LetterStep({ c }: { c: Contribution }) {
           <Card tone={2} done={status === "sent"}><Options legend={L("Would you like to let me know when you’ve sent it?", "Tu veux me dire quand tu l’auras envoyée ?")} name="letter-status" options={statuses} value={status} onPick={(v) => save({ choice: "yes", status: v })} /></Card>
         </>
       ) : null}
-      {choice === "undecided" ? <p className="text-center">{L("No rush. You can come back and choose until the deadline.", "Rien ne presse. Tu peux revenir choisir jusqu’à la date limite.")}</p> : null}
+      {choice === "online" ? <p className="text-center">{L("Perfect. Your message goes on the next page.", "Parfait. Ton message, c’est à la page suivante.")}</p> : null}
+      {choice === "undecided" ? <p className="text-center">{L("No rush, you can come back and choose until the deadline. Meanwhile, leave me a few words on the next page.", "Rien ne presse, tu peux revenir choisir jusqu’à la date limite. En attendant, laisse-moi quelques mots à la page suivante.")}</p> : null}
     </div>
   );
 }
