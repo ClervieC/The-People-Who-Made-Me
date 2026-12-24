@@ -79,7 +79,7 @@ function Spread({ m }: { m: Memory }) {
           <li key={p.id} className={`h-fit border border-sky/60 bg-white p-3 shadow-md ${["sm:-rotate-1", "sm:rotate-1", "sm:rotate-0"][i % 3]}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
             {p.url ? <img src={p.url} alt={p.caption || `Photograph ${i + 1} from ${m.name}`} className="w-full" /> : <p className="p-6 text-raspberry">This photograph couldn’t be opened.</p>}
-            {p.caption ? <p className="hand mt-3 text-center">{p.caption}</p> : null}
+            {p.caption ? <p className="hand mt-3 whitespace-pre-wrap break-words text-center">{p.caption}</p> : null}
             <button className="link mt-1 min-h-11 text-[0.9375rem]" onClick={() => download(p.id, i)}>Download original</button></li>))}</ul>
       ) : <p className="mt-6">Developing the photographs…</p>) : null}
       {error ? <Notice tone="error">{error}</Notice> : null}

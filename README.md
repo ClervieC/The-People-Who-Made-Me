@@ -69,7 +69,7 @@ CSV columns: `first_name`, and optionally `last_name`, `email` and `language` (`
 
 **Worth a nudge** in the dashboard lists people who have been quiet for three days, with a message ready for WhatsApp or SMS. It carries no link, so the one they have keeps working. Someone you nudge leaves the list for a week.
 
-"I've finished" needs at least two photographs, and either words on the blank page or a promised letter. A voice message alone doesn't count, because it can't be printed.
+"I've finished" needs at least two photographs, and either words on the message page (step 5) or a promised letter. A voice message alone doesn't count, because it can't be printed.
 
 ### Automatic reminders
 

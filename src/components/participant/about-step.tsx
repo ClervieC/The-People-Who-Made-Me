@@ -1,12 +1,14 @@
 "use client";
+import { useState } from "react";
 import { useLanguage } from "@/components/language";
 import type { Contribution } from "@/lib/client/useContribution";
-import { ABOUT, RELATIONSHIPS } from "@/lib/contribution";
+import { ABOUT, RELATIONSHIPS, asked } from "@/lib/contribution";
 import { Card } from "./parts";
 
 export function AboutStep({ c }: { c: Contribution }) {
   const { L } = useLanguage();
   const a = c.answers!;
+  const [about] = useState(() => asked(ABOUT, a)); // Fixed on arrival, so a field never vanishes while someone is editing it.
   const set = (key: "fullName" | "email" | "relationshipNote" | "whereMet" | "period") => (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value;
     c.update((s) => ({ ...s, [key]: v }));
@@ -30,7 +32,7 @@ export function AboutStep({ c }: { c: Contribution }) {
         <label className="mt-5 block">{L("Or in your own words", "Ou avec tes mots")} <span className="text-slate">({L("optional", "facultatif")})</span>
           <input className="field mt-2" value={a.relationshipNote} onChange={set("relationshipNote")} /></label>
       </fieldset></Card>
-      {ABOUT.map((q, n) => {
+      {about.map((q, n) => {
         const key = q.key as "whereMet" | "period";
         return (
           <Card key={key} tone={n + 2} done={!!a[key].trim()}><label className="block">

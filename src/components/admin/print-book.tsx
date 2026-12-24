@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Notice } from "@/components/scrapbook";
 import { type Memory, useMemories } from "@/lib/client/useMemories";
 import { FREE, MEMORIES, MESSAGE, type Question, answerText, relationshipLabel } from "@/lib/contribution";
-import { usePhotos } from "./photo";
+import { type Shown, usePhotos } from "./photo";
 import "./print.css";
 
 type Part = "messages" | "memories" | "photographs" | "letters";
@@ -43,16 +43,21 @@ function Chapter({ m, parts, size }: { m: Memory; parts: Set<Part>; size: "full"
     if (!filled.length) return null;
     return <section className="book-page"><h3>{title}</h3><p className="book-by">{m.name}</p>{filled.map((q) => <div key={q.key} className="book-answer"><h4>{q.en}</h4><p>{answerText(a!, q.key)}</p></div>)}</section>;
   };
-  const pages = [];
-  if (photos) for (let i = 0; i < photos.length; i += 4) pages.push(photos.slice(i, i + 4));
+  // Up to four photographs a page. One with a long description gets pages of its own, so the text is never cut.
+  const long = (p: Shown) => p.caption.length > 140 || p.caption.trim().split("\n").length > 3;
+  const pages: Shown[][] = [];
+  for (const p of photos ?? []) {
+    const last = pages.at(-1);
+    if (last && last.length < 4 && !long(p) && !long(last[0])) last.push(p); else pages.push([p]);
+  }
   return (
     <article>
       <section className="book-page book-opener"><h2>{m.name}</h2>{a ? <><p>{[relationshipLabel(a.relationship), a.relationshipNote].filter(Boolean).join(" · ")}</p><p>{[a.whereMet, a.period].filter(Boolean).join(" · ")}</p>{answerText(a, "threeWords") ? <p className="book-words">{answerText(a, "threeWords")}</p> : null}</> : null}</section>
       {parts.has("memories") ? text("Our memories", MEMORIES.filter((q) => q.key !== "threeWords")) : null}
-      {parts.has("messages") ? text("A message", MESSAGE) : null}
+      {parts.has("messages") ? text("A few questions", MESSAGE) : null}
       {parts.has("messages") ? text("In their own words", FREE) : null}
       {parts.has("photographs") && a?.photos.length && !photos ? <p className="print:hidden">Loading photographs…</p> : null}
-      {parts.has("photographs") ? pages.map((group, i) => <section key={i} className="book-page book-photos" data-count={group.length}>{group.map((p) => <figure key={p.id}>
+      {parts.has("photographs") ? pages.map((group, i) => <section key={i} className={`book-page ${long(group[0]) ? "book-story" : "book-photos"}`} data-count={group.length}>{group.map((p) => <figure key={p.id}>
         {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
         {p.url ? <img src={p.url} alt={p.caption} /> : <p>This photograph couldn’t be opened.</p>}{p.caption ? <figcaption>{p.caption}</figcaption> : null}</figure>)}</section>) : null}
       {parts.has("letters") && (m.transcript || m.delivered_at) ? <section className="book-page"><h3>A letter</h3><p className="book-by">{m.name}</p>{m.transcript ? <div className="book-answer"><p>{m.transcript}</p></div> : <div className="book-pocket">Place the letter or its scan here</div>}</section> : null}

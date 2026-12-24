@@ -5,6 +5,7 @@ import { useLanguage } from "@/components/language";
 import { Notice } from "@/components/scrapbook";
 import { explain } from "@/lib/client/api";
 import type { Contribution } from "@/lib/client/useContribution";
+import { EnvelopePicker } from "./envelope-picker";
 import { Missing } from "./missing";
 import { needsOf } from "./needs";
 import { Card } from "./parts";
@@ -28,6 +29,7 @@ export function ReviewStep({ c, go, onDone }: { c: Contribution; go: (step: numb
   return (
     <>
       <Summary c={c} go={go} />
+      <EnvelopePicker c={c} className="mt-6" />
       <Missing c={c} go={go} className="mt-6" />
       <Card tone={0} className="mt-6 space-y-4 text-center">
         {noName || badEmail ? <Notice tone="error">{L("Please add your name and a valid email address in the first section.", "Ajoute ton nom et une adresse e-mail valide dans la première section.")}</Notice> : null}

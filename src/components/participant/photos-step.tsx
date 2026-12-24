@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/language";
 import { Notice } from "@/components/scrapbook";
 import { ApiFailure, explain } from "@/lib/client/api";
 import type { Contribution } from "@/lib/client/useContribution";
+import { fit, grow } from "./questions";
 
 const MAX = 10;
 const ACCEPT = "image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif";
@@ -96,8 +97,8 @@ export function PhotosStep({ c }: { c: Contribution }) {
               {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
               {c.thumbs[p.id] ? <img src={c.thumbs[p.id]} alt={p.caption || L(`Photograph ${i + 1}`, `Photo ${i + 1}`)} className="h-full w-full object-contain" /> : <span className="text-slate">{L("Loading…", "Chargement…")}</span>}
             </div>
-            <input className="mt-3 w-full border-b border-sky bg-transparent px-1 py-2 font-hand text-2xl placeholder:text-slate/80" placeholder={L("add a caption", "ajoute une légende")}
-              aria-label={L(`Caption for photograph ${i + 1}`, `Légende de la photo ${i + 1}`)} value={p.caption}
+            <textarea className="ruled mt-3" placeholder={L("Where, when, who’s there? Tell the story, if you like.", "Où, quand, avec qui ? Raconte, si tu veux.")}
+              aria-label={L(`Description of photograph ${i + 1}`, `Description de la photo ${i + 1}`)} value={p.caption} onInput={grow} ref={(el) => { if (el) fit(el); }}
               onChange={(e) => { const v = e.target.value; c.update((a) => ({ ...a, photos: a.photos.map((x) => (x.id === p.id ? { ...x, caption: v } : x)) })); }} />
             {confirming === p.id ? (
               <div className="mt-2 flex flex-wrap items-center gap-x-4"><span>{L("Remove this photograph?", "Retirer cette photo ?")}</span>

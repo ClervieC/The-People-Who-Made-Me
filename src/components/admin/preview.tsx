@@ -15,15 +15,15 @@ const PEOPLE = [
     relationship: "childhood", relationshipNote: "Voisines de palier",
     whereMet: "Dans l’escalier de l’immeuble, en 2003. Tu portais des bottes de pluie en plein mois d’août.",
     favourite: "Le soir où on a raté le dernier train et qu’on a décidé de rentrer à pied. Trois heures de marche, un paquet de biscuits pour deux, et on a refait le monde jusqu’à la porte de chez toi.\n\nJe crois que je n’ai jamais autant ri.",
-    threeWords: ["Fous rires", "Biscuits", "Toujours"], oneThing: "Ne change rien, surtout pas les bottes de pluie.",
+    threeWords: ["Fous rires", "Biscuits", "Toujours"], oneThing: "Ne change rien, surtout pas les bottes de pluie.", envelope: "lilac", song: "« Alors on danse », évidemment.",
     photos: [{ id: "1", caption: "la plage, un jour de vent" }, { id: "2", caption: "tout en haut, enfin" }],
   }, { voice_id: "sample" }),
   someone("b", "Sam (exemple)", "en", {
-    relationship: "travel", whereMet: "A hostel kitchen, fighting over the only clean pan.",
+    relationship: "travel", envelope: "navy", whereMet: "A hostel kitchen, fighting over the only clean pan.",
     funny: "You confidently ordered dinner in the local language and we got eleven desserts. We ate all of them.",
     adventure: "The night train we keep talking about. I’m bringing the pan.",
   }, { letter_choice: "yes", delivered_at: "sample" }),
-  someone("c", "Tante Jo (exemple)", "fr", { relationship: "family", free: "Trente ans déjà ! Je te revois encore courir dans le jardin avec le chien derrière toi.\n\nJe t’embrasse fort." }),
+  someone("c", "Tante Jo (exemple)", "fr", { relationship: "family", envelope: "coral", free: "Trente ans déjà ! Je te revois encore courir dans le jardin avec le chien derrière toi.\n\nJe t’embrasse fort." }),
 ];
 
 export function Preview() {

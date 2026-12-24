@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { needsOf } from "../src/components/participant/needs";
 import type { Contribution } from "../src/lib/client/useContribution";
-import { emptyAnswers } from "../src/lib/contribution";
+import { ABOUT, MESSAGE, asked, emptyAnswers } from "../src/lib/contribution";
 import * as c from "../src/lib/crypto";
 import { readPeople, toCsv } from "../src/lib/csv";
 import { wayIn } from "../src/lib/nudge";
@@ -79,6 +79,14 @@ describe("how to get back in", () => {
   });
   it("is the original link until then, or while the address is missing", () => {
     for (const w of [{ ...way, emailOpens: false }, { ...way, email: null }]) expect(wayIn(w)).toContain("mon message du 1er février 2027");
+  });
+});
+
+describe("retired questions", () => {
+  it("are only shown to people who had answered them", () => {
+    const a = emptyAnswers("Ann", "ann@example.com"), keys = (x: typeof a) => [...asked(ABOUT, x), ...asked(MESSAGE, x)].map((q) => q.key);
+    expect(keys(a)).toEqual(["whereMet", "oneThing", "advice", "hope", "adventure", "song"]);
+    expect(keys({ ...a, period: "2015", anythingElse: "Yes" })).toEqual(["whereMet", "period", "oneThing", "advice", "hope", "adventure", "song", "anythingElse"]);
   });
 });
 

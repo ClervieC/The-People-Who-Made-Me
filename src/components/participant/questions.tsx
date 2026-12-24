@@ -1,15 +1,17 @@
 "use client";
+import { useState } from "react";
 import { useLanguage } from "@/components/language";
 import type { Contribution } from "@/lib/client/useContribution";
-import { type Question, answerText } from "@/lib/contribution";
+import { type Question, answerText, asked } from "@/lib/contribution";
 import { Card } from "./parts";
 
 export function QuestionList({ c, questions }: { c: Contribution; questions: Question[] }) {
   const { L } = useLanguage();
   const a = c.answers!;
+  const [list] = useState(() => asked(questions, a)); // Fixed on arrival, so a field never vanishes while someone is editing it.
   return (
     <div className="space-y-8">
-      {questions.map((q, n) => {
+      {list.map((q, n) => {
         const done = !!answerText(a, q.key);
         const label = <span className="block max-w-2xl font-display text-[1.45rem] sm:text-[1.65rem] font-semibold leading-tight">{L(q.en, q.fr)}</span>;
         const hint = q.hint ? <span className="hand mt-2 block">{L(...q.hint)}</span> : null;
@@ -41,9 +43,9 @@ export function QuestionList({ c, questions }: { c: Contribution; questions: Que
 }
 
 /** For browsers without `field-sizing: content`. */
-function fit(el: HTMLTextAreaElement) {
+export function fit(el: HTMLTextAreaElement) {
   if (CSS.supports("field-sizing", "content")) return;
   el.style.height = "auto";
   el.style.height = `${el.scrollHeight}px`;
 }
-const grow = (e: React.FormEvent<HTMLTextAreaElement>) => fit(e.currentTarget);
+export const grow = (e: React.FormEvent<HTMLTextAreaElement>) => fit(e.currentTarget);

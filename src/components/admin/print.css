@@ -22,8 +22,10 @@
 .book-photos[data-count="2"] { grid-template: 1fr 1fr / 1fr; }
 .book-photos figure { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .book-photos img { min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border: 3mm solid #fff; box-shadow: 0 0.5mm 2mm #22304d55; }
-.book-photos figcaption { padding-top: 3mm; font-family: var(--font-hand-face), cursive; font-size: 18pt; text-align: center; }
-.book-pocket { height: 215mm; border: 0.4mm dashed #3b8dc0; display: grid; place-items: center; color: #4c5d7d; }
+.book-photos figcaption { padding-top: 3mm; font-family: var(--font-hand-face), cursive; font-size: 18pt; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+.book-story img { display: block; margin: 0 auto 10mm; max-width: 100%; max-height: 150mm; border: 3mm solid #fff; box-shadow: 0 0.5mm 2mm #22304d55; }
+.book-story figcaption { font-family: var(--font-hand-face), cursive; font-size: 18pt; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; orphans: 3; widows: 3; }
+.book-pocket { height: 205mm; border: 0.4mm dashed #3b8dc0; display: grid; place-items: center; color: #4c5d7d; }
 
 @media print {
   html, body { background: none; }

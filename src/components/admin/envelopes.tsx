@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Envelope } from "@/components/envelope";
 import { Confetti, Notice, Polaroid } from "@/components/scrapbook";
 import type { Memory } from "@/lib/client/useMemories";
 import { ABOUT, FREE, MEMORIES, MESSAGE, answerText, relationshipLabel } from "@/lib/contribution";
@@ -34,7 +35,7 @@ export function Envelopes({ people, opened, onOpen, sample = false }: Props) {
         {people.map((m, i) => (
           <li key={m.id}>
             <button className={`group block w-full transition-transform hover:-translate-y-1 ${["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"][i % 4]}`} onClick={() => open(m)}>
-              <Envelope open={opened.has(m.id)} tone={i} />
+              <Envelope open={opened.has(m.id)} colour={m.answers?.envelope} tone={i} />
               <span className="hand mt-2 block break-words text-center text-navy">{m.name}</span>
               <span className="block text-center text-[0.9375rem] text-slate">{opened.has(m.id) ? "Opened" : "Sealed"}</span>
             </button>
@@ -42,20 +43,6 @@ export function Envelopes({ people, opened, onOpen, sample = false }: Props) {
         ))}
       </ul>
     </section>
-  );
-}
-
-function Envelope({ open, tone = 0, className = "" }: { open: boolean; tone?: number; className?: string }) {
-  const [body, flap] = [["#B3DCF5", "#8FCDEE"], ["#FFD3E2", "#F9B9D0"], ["#FFE59A", "#FFCF4A"]][tone % 3];
-  return (
-    <svg viewBox="0 0 300 260" aria-hidden="true" className={`block w-full drop-shadow-md ${open ? "envelope-open" : ""} ${className}`}>
-      <path d="M10 90h280v160H10z" fill={flap} />
-      <path className="flap" d="M10 90L150 186 290 90z" fill={flap} stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-      <g className="letter"><rect x="34" y="98" width="232" height="140" rx="6" fill="#fff" stroke="#B3DCF5" /><path d="M58 128h150M58 148h184M58 168h120" stroke="#B3DCF5" strokeWidth="4" strokeLinecap="round" /></g>
-      <path d="M10 90L120 172 10 250zM290 90L180 172 290 250z" fill={body} /><path d="M10 250L128 160q22-15 44 0L290 250z" fill={body} stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-      <path className="flap-front" d="M10 90L150 186 290 90z" fill={flap} stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-      <g className="seal"><circle cx="150" cy="172" r="25" fill="#C22468" /><text x="150" y="181" textAnchor="middle" fontSize="25" fontWeight="600" fontFamily="var(--font-fredoka)" fill="#fff">30</text></g>
-    </svg>
   );
 }
 
@@ -97,7 +84,7 @@ function Opening({ m, sample, tone, next, onNext, onClose, left }: { m: Memory; 
       className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-[linear-gradient(#E3F4FD,#FFF0F5)] text-navy">
       {!page ? (
         <div className="grid h-full place-content-center justify-items-center overflow-y-auto p-5 text-center">
-          <button className="w-[min(78vw,26rem)] pt-10" disabled={torn} onClick={() => setTorn(true)} aria-label={`Open the envelope from ${m.name}`}><Envelope open={torn} tone={tone} /></button>
+          <button className="w-[min(78vw,26rem)] pt-10" disabled={torn} onClick={() => setTorn(true)} aria-label={`Open the envelope from ${m.name}`}><Envelope open={torn} colour={m.answers?.envelope} tone={tone} /></button>
           <div ref={heading} tabIndex={-1} className="mt-6 outline-none"><p className="hand">From</p><h2 className="break-words text-5xl">{m.name}</h2></div>
           <p className="mt-4 text-slate" role="status">{torn ? "Opening…" : "Tap the envelope to open it"}</p>
           <button className={`link mt-4 min-h-11 ${torn ? "invisible" : ""}`} onClick={onClose}>Back to the envelopes</button>
@@ -143,10 +130,10 @@ function pagesOf(m: Memory, photos: Shown[] | null, sample: boolean): Page[] {
     const shown = photos?.find((x) => x.id === p.id);
     pages.push({ key: `photo-${p.id}`, body: sample ? <Polaroid scene={i % 2 ? "hills" : "sea"} caption={p.caption} className="mx-auto w-full max-w-sm -rotate-1" />
       : !photos ? <p className="text-center" role="status">Developing the photographs…</p>
-        : <figure className="mx-auto w-fit -rotate-1 border border-sky/60 bg-white p-3 shadow-md">
+        : <figure className={`mx-auto w-fit border border-sky/60 bg-white p-3 shadow-md ${p.caption.length > 140 ? "" : "-rotate-1"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- decrypted in the browser */}
-          {shown?.url ? <img src={shown.url} alt={p.caption || `Photograph ${i + 1} from ${m.name}`} className="max-h-[52dvh] max-w-full object-contain" /> : <p className="p-6 text-raspberry">This photograph couldn’t be opened.</p>}
-          {p.caption ? <figcaption className="hand mt-3 text-center">{p.caption}</figcaption> : null}</figure> });
+          {shown?.url ? <img src={shown.url} alt={p.caption || `Photograph ${i + 1} from ${m.name}`} className="mx-auto max-h-[52dvh] max-w-full object-contain" /> : <p className="p-6 text-raspberry">This photograph couldn’t be opened.</p>}
+          {p.caption ? <figcaption className="hand mt-3 whitespace-pre-wrap break-words text-center">{p.caption}</figcaption> : null}</figure> });
   });
   if (m.voice_id) pages.push({ key: "voice", body: sample
     ? <><h3 className="text-3xl">Voice message</h3><p className="mt-4 text-lg">On the day, you’ll press play here and hear their voice.</p></> : <VoicePlayer m={m} /> });
